@@ -3,7 +3,11 @@
 // Fuente: rzeldent/platformio-espressif32-sunton (esp32-8048S070C.json) y
 // esquemático ESP32-8048S070-MCU-V1.1 (conectores P2..P5).
 // Nota: existen revisiones de placa (v1.1 / v1.3) con el mapeo R/B intercambiado.
-// Si en pantalla el rojo y el azul salen cambiados, define BOARD_RGB_SWAP_RB.
+// En una prueba en placa real, con el mapeo del JSON de Sunton los colores salían
+// con R/B invertidos, así que por defecto se usa el mapeo de Arduino_GFX. Define
+// BOARD_RGB_SUNTON para volver al otro.
+#define LCD_PCLK_HZ 12000000      // si hay rayas/deriva prueba 10000000
+#define LCD_BOUNCE_LINES 20       // líneas del bounce buffer (800*N px; N divide a 480)
 
 // ---- Panel RGB (ST7262, 16 bits RGB565) ----
 #define PIN_LCD_HSYNC 39
@@ -12,7 +16,7 @@
 #define PIN_LCD_PCLK  42
 #define PIN_LCD_BL    2
 
-#ifndef BOARD_RGB_SWAP_RB
+#ifdef BOARD_RGB_SUNTON
 // {B0..B4, G0..G5, R0..R4}  (orden de data_gpio_nums: bit0 = B0)
 #define LCD_DATA_PINS { 14, 21, 47, 48, 45,   9, 46, 3, 8, 16, 1,   15, 7, 6, 5, 4 }
 #else

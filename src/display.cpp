@@ -13,7 +13,7 @@ static lv_display_t *s_disp = nullptr;
 static void panel_init() {
   esp_lcd_rgb_panel_config_t cfg = {};
   cfg.clk_src = LCD_CLK_SRC_DEFAULT;
-  cfg.timings.pclk_hz = 12500000;
+  cfg.timings.pclk_hz = LCD_PCLK_HZ;
   cfg.timings.h_res = LCD_H_RES;
   cfg.timings.v_res = LCD_V_RES;
   cfg.timings.hsync_pulse_width = 30;
@@ -32,7 +32,8 @@ static void panel_init() {
   cfg.num_fbs = 1;
   // Bounce buffer: el DMA lee de SRAM y no compite con la PSRAM
   // (evita desplazamientos de imagen cuando hay escrituras en flash/WiFi).
-  cfg.bounce_buffer_size_px = LCD_H_RES * 10;
+  cfg.bounce_buffer_size_px = LCD_H_RES * LCD_BOUNCE_LINES;
+  cfg.dma_burst_size = 64;
   cfg.hsync_gpio_num = PIN_LCD_HSYNC;
   cfg.vsync_gpio_num = PIN_LCD_VSYNC;
   cfg.de_gpio_num = PIN_LCD_DE;
@@ -82,25 +83,54 @@ static bool probe(uint8_t a) {
   return Wire.endTransmission() == 0;
 }
 
-static void touch_init() {
-  // Secuencia de reset con INT alto => dirección 0x5D.
+// Reset del GT911: el nivel de INT durante el flanco de subida de RST fija la
+// dirección I2C (INT bajo => 0x5D, INT alto => 0x14).
+static void gt_reset(bool intHigh) {
   pinMode(PIN_TOUCH_INT, OUTPUT);
   pinMode(PIN_TOUCH_RST, OUTPUT);
-  digitalWrite(PIN_TOUCH_INT, HIGH);
+  digitalWrite(PIN_TOUCH_INT, LOW);
   digitalWrite(PIN_TOUCH_RST, LOW);
-  delay(10);
+  delay(11);
+  digitalWrite(PIN_TOUCH_INT, intHigh ? HIGH : LOW);
+  delayMicroseconds(200);
   digitalWrite(PIN_TOUCH_RST, HIGH);
-  delay(10);
+  delay(6);
+  pinMode(PIN_TOUCH_INT, OUTPUT);
+  digitalWrite(PIN_TOUCH_INT, LOW);
+  delay(55);
   pinMode(PIN_TOUCH_INT, INPUT);
   delay(50);
+}
+
+static bool touch_try_init() {
   Wire.begin(PIN_TOUCH_SDA, PIN_TOUCH_SCL, 400000);
   Wire.setTimeOut(20);
-  if (probe(0x5D)) s_gt_addr = 0x5D;
-  else if (probe(0x14)) s_gt_addr = 0x14;
-  else { Serial.println("[touch] GT911 no encontrado"); return; }
-  s_touch_ok = true;
-  Serial.printf("[touch] GT911 en 0x%02X\n", s_gt_addr);
+  const bool seq[2] = {false, true};
+  for (int i = 0; i < 2; i++) {
+    gt_reset(seq[i]);
+    static const uint8_t addrs[2] = {0x5D, 0x14};
+    for (uint8_t a : addrs) {
+      if (!probe(a)) continue;
+      s_gt_addr = a;
+      uint8_t id[4] = {0};
+      gt_read(0x8140, id, 4);
+      Serial.printf("[touch] GT911 en 0x%02X, id=%c%c%c%c\n", a, id[0] ? id[0] : '?', id[1] ? id[1] : '?',
+                    id[2] ? id[2] : '?', id[3] ? id[3] : '?');
+      s_touch_ok = true;
+      return true;
+    }
+  }
+  // Diagnóstico: escáner del bus
+  Serial.printf("[touch] GT911 no responde (SDA=%d SCL=%d RST=%d INT=%d). Escaneando I2C:", PIN_TOUCH_SDA,
+                PIN_TOUCH_SCL, PIN_TOUCH_RST, PIN_TOUCH_INT);
+  int n = 0;
+  for (uint8_t a = 1; a < 127; a++)
+    if (probe(a)) { Serial.printf(" 0x%02X", a); n++; }
+  Serial.println(n ? "" : " (nada)");
+  return false;
 }
+
+static void touch_init() { touch_try_init(); }
 
 static void touch_read_cb(lv_indev_t *, lv_indev_data_t *data) {
   // El GT911 sólo marca "dato nuevo" (bit 7) ~cada 10 ms. Si no hay dato nuevo se
@@ -108,6 +138,11 @@ static void touch_read_cb(lv_indev_t *, lv_indev_data_t *data) {
   static int16_t lx = 0, ly = 0;
   static bool pressed = false;
   static uint8_t errs = 0;
+  static uint32_t lastTry = 0;
+  if (!s_touch_ok && millis() - lastTry > 3000) {
+    lastTry = millis();
+    touch_try_init();
+  }
   if (s_touch_ok) {
     uint8_t st = 0;
     if (!gt_read(GT911_REG_STATUS, &st, 1)) {
@@ -119,6 +154,7 @@ static void touch_read_cb(lv_indev_t *, lv_indev_data_t *data) {
         if (gt_read(GT911_REG_POINT1, p, 8)) {
           lx = constrain(p[1] | (p[2] << 8), 0, LCD_H_RES - 1);
           ly = constrain(p[3] | (p[4] << 8), 0, LCD_V_RES - 1);
+          if (!pressed) Serial.printf("[touch] x=%d y=%d\n", lx, ly);
           pressed = true;
         }
       } else {
