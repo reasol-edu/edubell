@@ -6,7 +6,7 @@ LVGL_DIR=${LVGL_DIR:-$P/.pio/libdeps/esp32-8048S070C/lvgl}
 "$HERE/build.sh" >/dev/null
 cd "$HERE"
 SRC="$P/src"
-VER=$(sed -n 's/.*EDUBELL_VERSION=\\"\(.*\)\\".*/\1/p' "$P/platformio.ini")
+VER=$(sed -n 's/^#define EDUBELL_VERSION "\(.*\)"/\1/p' "$P/include/version.h")
 clang++ -std=gnu++17 -O1 -w -DLV_CONF_INCLUDE_SIMPLE -DEDUBELL_SIM -DEDUBELL_VERSION="\"${VER:-dev}\"" -Ishim -Imock -I. -I"$P/include" \
   -I"$LVGL_DIR" -I"$LVGL_DIR/include" -I"$LVGL_DIR/include/lvgl" \
   harness.cpp stubs.cpp "$SRC/model.cpp" "$SRC/i18n.cpp" "$SRC/scheduler.cpp" "$SRC/ui_common.cpp" "$SRC/ui_main.cpp" \
