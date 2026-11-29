@@ -1,0 +1,42 @@
+// EduBell - gestor de timbres para centros educativos (ESP32-8048S070C, LVGL 9.6)
+#include <Arduino.h>
+#include <LittleFS.h>
+#include <lvgl.h>
+#include "board_pins.h"
+#include "display.h"
+#include "model.h"
+#include "bell.h"
+#include "scheduler.h"
+#include "timeutil.h"
+#include "netmgr.h"
+#include "ui.h"
+
+void setup() {
+  // Lo primero: relé en reposo (evita que suene el timbre durante el arranque).
+  pinMode(PIN_RELAY, OUTPUT);
+  digitalWrite(PIN_RELAY, !RELAY_ACTIVE_LEVEL);
+
+  Serial.begin(115200);
+  Serial.println("\nEduBell arrancando…");
+
+  if (!LittleFS.begin(true)) Serial.println("[fs] error montando LittleFS");
+  if (!cfg_load()) {
+    Serial.println("[cfg] sin configuración válida: valores por defecto");
+    cfg_save();
+  }
+
+  bell_init();
+  time_init();
+  time_apply();
+  display_init();
+  ui::start();
+  net_init();
+}
+
+void loop() {
+  lv_timer_handler();
+  ui::tick();
+  scheduler_tick();
+  net_loop();
+  delay(5);
+}
