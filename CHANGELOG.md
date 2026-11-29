@@ -3,13 +3,13 @@
 Todos los cambios relevantes del proyecto. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y las versiones, [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [Unreleased]
 
 ## [1.0.0] - 2026-11-30
 
 Primera versión estable, probada en la placa Sunton ESP32-8048S070C (ESP32-S3 N16R8, panel RGB 800×480 y táctil GT911).
 
-### Añadido
+### Added
 
 - Gestor de timbres con LVGL 9.6: una salida GPIO (GPIO17, activa en alto) controla un relé que activa el timbre del centro.
 - **Pantalla principal**: nombre del centro, fecha con día de la semana y hora en grande, cuenta atrás al próximo timbre, línea de tiempo del día (ejecutados, pendientes y siguiente en colores distintos) y aviso del motivo cuando no hay timbres (día no lectivo, fuera del período lectivo, sin programa u hora sin configurar).
@@ -27,17 +27,17 @@ Primera versión estable, probada en la placa Sunton ESP32-8048S070C (ESP32-S3 N
 - Simulador de la interfaz en el PC (`tools/sim`) para generar capturas sin placa.
 - Manual de usuario (`docs/manual/`) con MkDocs Material, publicado en GitHub Pages por la Action `docs.yml`.
 
-### Seguridad
+### Security
 
 - Los timbres programados no suenan mientras no haya una hora fiable (NTP o manual), porque la placa no tiene RTC.
 - El relé arranca en reposo y lo gobierna una tarea propia, independiente de la interfaz.
 - La contraseña es obligatoria para activar el acceso remoto, que solo funciona en la red local y sin cifrar (HTTP).
 
-### Notas
+### Notes
 
 - Las contraseñas de la WiFi y del acceso remoto se guardan sin cifrar en la memoria del aparato.
 - Al guardar cambios la pantalla se apaga un instante: la escritura en flash desincroniza el panel RGB y se recrea después.
 - No se incluye licencia del proyecto todavía; los créditos de terceros están en [`NOTICE.md`](NOTICE.md).
 
-[Sin publicar]: https://github.com/reasol-edu/edubell/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/reasol-edu/edubell/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/reasol-edu/edubell/releases/tag/v1.0.0
