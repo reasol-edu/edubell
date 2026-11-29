@@ -25,7 +25,19 @@ El relé trabaja **activo en nivel alto**: IO17 a 1 = timbre sonando. Se puede c
 
 Al encender, la salida arranca en reposo, así que el timbre no suena al reiniciar.
 
-## Compilar y cargar el firmware
+## Grabar el firmware
+
+### Sin compilar (recomendado)
+
+Descarga de la [página de versiones](https://github.com/reasol-edu/edubell/releases) la imagen `edubell-vX.Y.Z-completo.bin` y grábala con [esptool](https://github.com/espressif/esptool):
+
+```bash
+esptool --chip esp32s3 write-flash 0x0 edubell-v1.0.0-completo.bin
+```
+
+La imagen `completo` incluye el cargador, la tabla de particiones y la aplicación, y **conserva la configuración guardada**. Para actualizar solo la aplicación, graba `edubell-vX.Y.Z-app.bin` en `0x10000`.
+
+### Compilando
 
 El proyecto usa **PlatformIO** con la plataforma *pioarduino* y **LVGL 9.6**.
 
@@ -35,11 +47,15 @@ pio run -t upload     # compilar y grabar
 pio device monitor    # ver la salida serie (115200 baudios)
 ```
 
-El USB-C de la placa va a un chip CH340 (puerto serie). La configuración se guarda en un fichero JSON en la memoria interna (LittleFS) y se crea sola en el primer arranque.
+El USB-C de la placa va a un chip CH340 (puerto serie). La configuración se guarda en un fichero JSON en la memoria interna (LittleFS) y se crea sola en el primer arranque. La versión se muestra al final de la pantalla de configuración y en el arranque por el puerto serie.
 
 ## Si los colores salen cambiados
 
 Según la revisión de la placa, el rojo y el azul pueden salir intercambiados. Está resuelto en `include/board_pins.h`: añade `-DBOARD_RGB_SUNTON` en `build_flags` de `platformio.ini` para usar el otro mapeo.
+
+## Si la imagen parpadea o tiene rayas
+
+La frecuencia de refresco del panel se ajusta en `include/board_pins.h` (`LCD_PCLK_HZ`, por defecto 20 MHz, unos 43 fotogramas por segundo). Si ves **rayas o ruido**, prueba `16000000`. Un valor demasiado bajo (12,5 MHz, el de otros proyectos) puede provocar **parpadeo**.
 
 ## Regenerar este manual
 

@@ -30,5 +30,11 @@
 ??? question "No se puede eliminar un tipo de timbre"
     Está siendo usado en algún [programa](03-programas.md). Cámbialo o bórralo allí primero.
 
+??? question "La pantalla se apaga un momento al cambiar ajustes"
+    Es normal. Al guardar en la memoria del aparato se apaga y se vuelve a encender el panel para que la imagen no se desplace.
+
+??? question "¿Cómo sé qué versión tengo?"
+    Al final de la pantalla de [configuración](02-configuracion.md) y al pie de la página del [acceso remoto](09-acceso-remoto.md).
+
 ??? question "¿Dónde se guardan mis datos?"
     Solo dentro del aparato. No hay nube ni cuentas. Las contraseñas de la WiFi y del acceso remoto se guardan sin cifrar.

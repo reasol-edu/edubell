@@ -10,6 +10,7 @@
 #include "timeutil.h"
 #include "netmgr.h"
 #include "ui.h"
+#include "version.h"
 
 // La UI de LVGL + lambdas + ArduinoJson puede superar los 8 KB por defecto del loopTask.
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);
@@ -20,7 +21,7 @@ void setup() {
   digitalWrite(PIN_RELAY, !RELAY_ACTIVE_LEVEL);
 
   Serial.begin(115200);
-  Serial.println("\nEduBell arrancando…");
+  Serial.println("\nEduBell " EDUBELL_VERSION " arrancando…");
 
   if (!LittleFS.begin(true)) Serial.println("[fs] error montando LittleFS");
   if (!cfg_load()) {

@@ -3,6 +3,7 @@
 #include "timeutil.h"
 #include "bell.h"
 #include "webapi.h"
+#include "version.h"
 #include "web_page.h"
 #include <WiFi.h>
 #include <WebServer.h>
@@ -44,6 +45,7 @@ static void web_setup() {
     JsonDocument d;
     d["center"] = cfg.centerName;
     d["lang"] = cfg.lang == 1 ? "en" : "es";
+    d["version"] = EDUBELL_VERSION;
     struct tm t;
     if (time_now(t)) {
       char b[24];

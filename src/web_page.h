@@ -28,7 +28,7 @@ button.b.g{background:var(--card2)}button.b.ok{background:var(--ok)}button.b.da{
 .bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;border-right:1px solid var(--bg)}
 </style></head><body>
 <header><span id="c">EduBell</span><span id="clk"></span></header>
-<nav id="nav"></nav><main id="v"></main><div id="toast"></div>
+<nav id="nav"></nav><main id="v"></main><div id="toast"></div><footer id="ver" class="mu" style="text-align:center;padding:16px"></footer>
 <script>
 const EN={'Inicio':'Home','Programas':'Programs','Timbres':'Bells','Alarmas':'Alarms','Fecha y hora':'Date & time','Centro':'School',
 'Hora no configurada':'Time not set','ALARMA ACTIVA: ':'ALARM ACTIVE: ','Detener alarma':'Stop alarm','Activar: ':'Start: ','¿Activar la alarma "':'Start alarm "',
@@ -59,7 +59,7 @@ const TABS=[['home','Inicio'],['programs','Programas'],['bells','Timbres'],['ala
 function nav(){$('nav').innerHTML=TABS.map(([k,n])=>`<button class="${k===view?'on':''}" onclick="go('${k}')">${t(n)}</button>`).join('')}
 function go(k){view=k;nav();VIEWS[k]()}
 // ---------- Inicio
-async function home(){await run(async()=>{const s=await api('/api/state');HA=s.alarms;L=s.lang||L;$('c').textContent=s.center;$('clk').textContent=s.time||t('Hora no configurada');nav();
+async function home(){await run(async()=>{const s=await api('/api/state');HA=s.alarms;L=s.lang||L;$('ver').textContent='EduBell v'+(s.version||'');$('c').textContent=s.center;$('clk').textContent=s.time||t('Hora no configurada');nav();
  $('v').innerHTML=(s.active?`<div id="alarm" style="display:block">${t('ALARMA ACTIVA: ')}${esc(s.active)}</div><button class="b ok big" onclick="stopA()">${t('Detener alarma')}</button>`:'')+
  s.alarms.map(a=>`<button class="b da big" onclick="startA(${a.id})">${t('Activar: ')}${esc(a.name)}</button>`).join('')})}
 let HA=[];

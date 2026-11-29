@@ -1,5 +1,7 @@
 # EduBell: manual de usuario
 
+*Versión 1.0.0*
+
 **EduBell** es un gestor de timbres para centros educativos. Se instala junto al timbre del centro y hace sonar, solo y a la hora exacta, los timbres de cada día de clase. Se maneja con una **pantalla táctil de 7 pulgadas**, sin ordenador ni aplicaciones.
 
 ![Pantalla principal de EduBell con la hora, la cuenta atrás al próximo timbre y la línea de tiempo del día](img/main.png)

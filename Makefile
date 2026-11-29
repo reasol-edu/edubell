@@ -1,5 +1,9 @@
 .PHONY: screenshots docs docs-web docs-serve
 
+# Versión y fecha de la última entrada de CHANGELOG.md («## [1.0.0] - 2026-11-30»).
+VERSION  := $(shell grep -m1 -E '^\#\# \[[0-9]' CHANGELOG.md | sed -E 's/^\#\# \[([^]]+)\].*/\1/')
+PUB_DATE := $(shell grep -m1 -E '^\#\# \[[0-9]' CHANGELOG.md | sed -E 's/.* - ([0-9]+)-([0-9]+)-([0-9]+)/\3\/\2\/\1/')
+
 # Escenas del simulador (tools/sim/harness.cpp) que se convierten en capturas del manual.
 SCENES := main main_hold main_alarm main_notime main_nonschool settings \
 	programs program_edit program_add program_copy bells bell_edit bell_duration \
@@ -17,8 +21,8 @@ screenshots:
 docs: docs-web
 docs-web:
 	@command -v mkdocs >/dev/null 2>&1 || { echo "Necesitas MkDocs Material: pip install -r docs/manual/requirements.txt"; exit 1; }
-	mkdocs build -f docs/manual/mkdocs.yml
+	MANUAL_COPYRIGHT="EduBell · versión $(VERSION) · $(PUB_DATE)" mkdocs build -f docs/manual/mkdocs.yml
 
 ## Previsualiza la web en http://127.0.0.1:8000
 docs-serve:
-	mkdocs serve -f docs/manual/mkdocs.yml
+	MANUAL_COPYRIGHT="EduBell · versión $(VERSION) · $(PUB_DATE)" mkdocs serve -f docs/manual/mkdocs.yml
