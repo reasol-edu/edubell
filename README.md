@@ -18,6 +18,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/ESP32--S3-LVGL%209.6-blue" alt="ESP32-S3, LVGL 9.6">
   <img src="https://img.shields.io/badge/PlatformIO-pioarduino-orange" alt="PlatformIO pioarduino">
+  <img src="https://img.shields.io/badge/licencia-GPL--3.0-blue" alt="Licencia GPL-3.0">
 </p>
 
 ---
@@ -143,4 +144,4 @@ Cada push a `main` que toque `docs/` publica el manual en GitHub Pages ([`docs.y
 
 ## Licencia y créditos
 
-El proyecto aún no tiene licencia. Créditos y licencias de terceros (LVGL, ArduinoJson, Open Sans…) en [`NOTICE.md`](NOTICE.md).
+EduBell se distribuye bajo la **GNU General Public License v3.0** (ver [`LICENSE`](LICENSE)). Créditos y licencias de terceros (LVGL, ArduinoJson, Open Sans…) en [`NOTICE.md`](NOTICE.md).

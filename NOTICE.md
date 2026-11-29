@@ -1,6 +1,6 @@
 # Créditos y licencias de terceros
 
-EduBell usa el siguiente software de terceros:
+EduBell se distribuye bajo la **GNU General Public License v3.0** (ver [`LICENSE`](LICENSE)). Usa el siguiente software de terceros, cuyas licencias (MIT, LGPL, Apache 2.0 y OFL) son compatibles con ella:
 
 | Componente | Uso | Licencia |
 |---|---|---|
