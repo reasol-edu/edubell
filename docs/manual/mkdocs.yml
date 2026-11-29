@@ -4,6 +4,8 @@ copyright: !ENV [MANUAL_COPYRIGHT, "EduBell · gestor de timbres para centros ed
 docs_dir: .
 site_dir: ../manual-site
 use_directory_urls: false
+site_url: https://reasol-edu.github.io/edubell/
+repo_url: https://github.com/reasol-edu/edubell
 
 exclude_docs: |
   README.md
@@ -17,6 +19,8 @@ theme:
   palette:
     primary: custom
     accent: custom
+  icon:
+    repo: fontawesome/brands/github
   features:
     - navigation.instant
     - navigation.top
