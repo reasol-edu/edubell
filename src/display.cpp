@@ -152,8 +152,8 @@ static void touch_read_cb(lv_indev_t *, lv_indev_data_t *data) {
       if (n > 0 && n <= 5) {
         uint8_t p[8];
         if (gt_read(GT911_REG_POINT1, p, 8)) {
-          lx = constrain(p[1] | (p[2] << 8), 0, LCD_H_RES - 1);
-          ly = constrain(p[3] | (p[4] << 8), 0, LCD_V_RES - 1);
+          lx = constrain(p[0] | (p[1] << 8), 0, LCD_H_RES - 1);
+          ly = constrain(p[2] | (p[3] << 8), 0, LCD_V_RES - 1);
           if (!pressed) Serial.printf("[touch] x=%d y=%d\n", lx, ly);
           pressed = true;
         }
