@@ -6,7 +6,18 @@
 // En una prueba en placa real, con el mapeo del JSON de Sunton los colores salían
 // con R/B invertidos, así que por defecto se usa el mapeo de Arduino_GFX. Define
 // BOARD_RGB_SUNTON para volver al otro.
-#define LCD_PCLK_HZ 12000000      // si hay rayas/deriva prueba 10000000
+// Frecuencia de refresco = PCLK / (htotal * vtotal). Con 12,5 MHz y los márgenes del JSON de
+// Sunton (htotal 1056, vtotal 525) eran solo ~22 Hz: el LCD (inversión por fotograma) parpadea,
+// sobre todo en fondos oscuros uniformes. Además 12,5 MHz no divide exacto los 160 MHz del PLL
+// (divisor fraccionario = jitter). 20 MHz sí (160/8) y con márgenes mínimos da ~43 Hz.
+// ST7262: htotal 862..1200, vtotal 510..650. Si aparecen rayas, prueba 16000000 (160/10, ~35 Hz).
+#define LCD_PCLK_HZ 20000000
+#define LCD_HSYNC_PW 30
+#define LCD_HSYNC_BP 16
+#define LCD_HSYNC_FP 40
+#define LCD_VSYNC_PW 13
+#define LCD_VSYNC_BP 10
+#define LCD_VSYNC_FP 22
 #define LCD_BOUNCE_LINES 20       // líneas del bounce buffer (800*N px; N divide a 480)
 
 // ---- Panel RGB (ST7262, 16 bits RGB565) ----
