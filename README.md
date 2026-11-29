@@ -4,7 +4,8 @@ Gestor de timbres para centros educativos con la **Sunton ESP32-8048S070C** (ESP
 
 - Programas semanales con varios tipos de timbre y de alarma.
 - Pantalla principal con línea de tiempo del día, cuenta atrás, timbre inmediato y alarmas.
-- Hora por NTP con horario de verano automático, WiFi y acceso remoto (mDNS) para activar alarmas.
+- Hora por NTP con horario de verano automático y WiFi.
+- Acceso remoto (mDNS + contraseña) con web para activar alarmas y configurar programas, timbres, alarmas, fecha/hora y centro (API REST en `src/webapi.cpp`).
 - Interfaz en español e inglés.
 
 ## Documentación

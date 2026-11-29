@@ -13,7 +13,7 @@
 - **Alarmas** (confinamiento, evacuación…) con un patrón de sonido propio, que se activan manteniendo pulsado su botón 5 segundos y suspenden el programa hasta que se detienen.
 - Saltarse solos los **días no lectivos** y las vacaciones.
 - Ajustar la **hora por internet** (con cambio automático de horario de verano) o a mano.
-- Activar las alarmas **desde un navegador** de la red del centro.
+- **Manejarlo desde un navegador** de la red del centro: activar alarmas y configurar programas, timbres, alarmas, hora y datos del centro.
 
 ## Cómo está organizado este manual
 

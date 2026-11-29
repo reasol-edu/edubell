@@ -7,6 +7,7 @@ Entra en **Configuración › Programas**:
 ![Lista de programas](img/programs.png)
 
 - El programa **en vigor** tiene el borde verde y la marca ✓.
+- La primera fila, **Ninguno**, sirve para **no activar ningún programa**: no suena ningún timbre programado (por ejemplo, en vacaciones). El timbre inmediato y las alarmas siguen funcionando. Para volver a usar un programa, toca **Activar** en él.
 - Para cambiar de programa, toca **Activar** en el que quieras.
 - **+ Nuevo** crea un programa vacío (te pide el nombre).
 - Toca un programa para **editarlo**.

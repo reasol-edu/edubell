@@ -16,6 +16,9 @@ Toca el botón ⚙ de la pantalla principal para entrar. Las opciones se organiz
 
 Cada tarjeta muestra debajo de su nombre un resumen de su estado.
 
+!!! tip "También desde el navegador"
+    Todas las tarjetas, salvo **WiFi** y **Acceso remoto**, se pueden configurar también desde un navegador de la red local: consulta [Acceso remoto](09-acceso-remoto.md).
+
 ## Cómo se guardan los cambios
 
 Los cambios se guardan automáticamente **al volver atrás** con la flecha **‹** de la esquina superior izquierda. No hay botón «Guardar».
