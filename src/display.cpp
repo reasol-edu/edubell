@@ -54,8 +54,25 @@ void display_set_backlight(uint8_t percent) {
   ledcWrite(PIN_LCD_BL, (uint32_t)percent * 255 / 100);
 }
 
-void display_resync() {
-  if (s_panel) esp_lcd_rgb_panel_restart(s_panel);
+static uint8_t s_bl = 100;
+static bool s_ready = false;
+
+bool display_suspend() {
+  if (!s_ready || !s_panel) return false;
+  ledcWrite(PIN_LCD_BL, 0);
+  esp_lcd_panel_del(s_panel);
+  s_panel = nullptr;
+  return true;
+}
+
+void display_resume(bool wasSuspended) {
+  if (!wasSuspended) return;
+  panel_init();
+  // Repintar todo (el framebuffer nuevo está vacío) y encender cuando ya se haya dibujado.
+  lv_obj_invalidate(lv_screen_active());
+  lv_obj_invalidate(lv_layer_top());
+  lv_timer_t *t = lv_timer_create([](lv_timer_t *) { display_set_backlight(s_bl); }, 350, nullptr);
+  lv_timer_set_repeat_count(t, 1);
 }
 
 // ---------------------------------------------------------------- touch GT911
@@ -174,7 +191,7 @@ static void touch_read_cb(lv_indev_t *, lv_indev_data_t *data) {
 
 // ---------------------------------------------------------------- LVGL
 static void flush_cb(lv_display_t *disp, const lv_area_t *a, uint8_t *px) {
-  esp_lcd_panel_draw_bitmap(s_panel, a->x1, a->y1, a->x2 + 1, a->y2 + 1, px);
+  if (s_panel) esp_lcd_panel_draw_bitmap(s_panel, a->x1, a->y1, a->x2 + 1, a->y2 + 1, px);
   lv_display_flush_ready(disp);
 }
 
@@ -201,4 +218,5 @@ void display_init() {
   lv_indev_set_read_cb(in, touch_read_cb);
 
   display_set_backlight(100);
+  s_ready = true;
 }

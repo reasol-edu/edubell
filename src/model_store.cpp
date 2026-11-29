@@ -7,8 +7,9 @@
 
 static const char *CFG_PATH = "/config.json";
 
-bool cfg_save() {
-  cfg_rev++;
+static String lastSaved;  // contenido de la última versión guardada: si no cambia, no se toca la flash
+
+static String build_json() {
   JsonDocument d;
   d["center"] = cfg.centerName;
   d["ts"][0] = cfg.termStartD; d["ts"][1] = cfg.termStartM;
@@ -51,17 +52,27 @@ bool cfg_save() {
   // caché desactivada, que es cuando el panel RGB pierde el sincronismo.
   String out;
   serializeJson(d, out);
+  return out;
+}
+
+bool cfg_save() {
+  String out = build_json();
+  if (out == lastSaved) return true;  // sin cambios: ni escritura en flash ni parpadeo de pantalla
+  cfg_rev++;
+  // Escribir en flash desactiva la caché y desincroniza el panel RGB: se apaga y recrea alrededor.
+  bool susp = display_suspend();
   File f = LittleFS.open("/config.tmp", "w");
-  if (!f) return false;
+  if (!f) { display_resume(susp); return false; }
   size_t n = f.write((const uint8_t *)out.c_str(), out.length());
   f.close();
-  if (n != out.length()) { LittleFS.remove("/config.tmp"); return false; }
+  if (n != out.length()) { LittleFS.remove("/config.tmp"); display_resume(susp); return false; }
   bool ok = LittleFS.rename("/config.tmp", CFG_PATH);
   if (!ok) {
     LittleFS.remove(CFG_PATH);  // por si el sistema de ficheros no sobrescribe en rename
     ok = LittleFS.rename("/config.tmp", CFG_PATH);
   }
-  display_resync();  // tras tocar la flash el panel puede haberse desplazado: reiniciar su DMA
+  display_resume(susp);
+  if (ok) lastSaved = out;
   return ok;
 }
 
@@ -108,5 +119,6 @@ bool cfg_load() {
     cfg.programs.push_back(p);
   }
   sort_nonschool();
+  lastSaved = build_json();  // referencia para no reescribir lo que ya está guardado
   return true;
 }
