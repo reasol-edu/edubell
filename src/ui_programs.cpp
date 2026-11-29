@@ -30,6 +30,37 @@ void page_programs() {
       page_program_edit(p.id, 0);
     }, false);
   });
+  // Opción «ninguno»: no suena ningún timbre programado (las alarmas y el timbre manual siguen disponibles).
+  {
+    bool none = cfg.activeProgram == 0 || !find_program(cfg.activeProgram);
+    lv_obj_t *c = card(content);
+    lv_obj_set_size(c, LV_PCT(100), 84);
+    if (none) {
+      lv_obj_set_style_border_width(c, 2, 0);
+      lv_obj_set_style_border_color(c, lv_color_hex(C_OK), 0);
+    }
+    lv_obj_set_flex_flow(c, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(c, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(c, 14, 0);
+    lv_obj_t *col1 = lv_obj_create(c);
+    lv_obj_remove_style_all(col1);
+    lv_obj_set_height(col1, LV_SIZE_CONTENT);
+    lv_obj_set_flex_grow(col1, 1);
+    lv_obj_set_flex_flow(col1, LV_FLEX_FLOW_COLUMN);
+    lv_obj_remove_flag(col1, LV_OBJ_FLAG_SCROLLABLE);
+    label(col1, T("Ninguno"), f24, C_TEXT);
+    label(col1, T("No suena ningún timbre programado"), f16, C_MUTED);
+    if (none) {
+      label(c, (String(LV_SYMBOL_OK " ") + T("En vigor")).c_str(), f20, C_OK);
+    } else {
+      button(c, T("Activar"), 130, 48, C_OK, []() {
+        cfg.activeProgram = 0;
+        cfg_save();
+        toast(T("Ningún programa activo: no sonarán timbres programados"));
+        page_programs();
+      });
+    }
+  }
   if (cfg.programs.empty()) label(content, T("No hay programas. Crea uno con «Nuevo»."), f20, C_MUTED);
   for (auto &p : cfg.programs) {
     uint8_t id = p.id;
