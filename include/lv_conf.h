@@ -3,7 +3,12 @@
 
 #define LV_COLOR_DEPTH 16
 
-#define LV_USE_STDLIB_MALLOC  LV_STDLIB_CLIB
+/* Heap de LVGL en PSRAM: con malloc() las asignaciones pequeñas (<4 KB) caen en la
+   RAM interna y la agotan (fallo de fopen/abort en lock_init_generic). */
+#define LV_USE_STDLIB_MALLOC  LV_STDLIB_BUILTIN
+#define LV_MEM_SIZE (1024 * 1024)
+#define LV_MEM_POOL_INCLUDE "esp_heap_caps.h"
+#define LV_MEM_POOL_ALLOC(size) heap_caps_malloc(size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
 #define LV_USE_STDLIB_STRING  LV_STDLIB_CLIB
 #define LV_USE_STDLIB_SPRINTF LV_STDLIB_CLIB
 

@@ -12,7 +12,7 @@
 #include "ui.h"
 
 // La UI de LVGL + lambdas + ArduinoJson puede superar los 8 KB por defecto del loopTask.
-SET_LOOP_TASK_STACK_SIZE(20 * 1024);
+SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 
 void setup() {
   // Lo primero: relé en reposo (evita que suene el timbre durante el arranque).
@@ -34,6 +34,10 @@ void setup() {
   display_init();
   ui::start();
   net_init();
+  Serial.printf("[mem] interna libre=%u (max bloque %u)  PSRAM libre=%u\n",
+                (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+                (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
 }
 
 void loop() {
@@ -41,5 +45,11 @@ void loop() {
   ui::tick();
   scheduler_tick();
   net_loop();
+  static uint32_t lastMem = 0;
+  if (millis() - lastMem > 30000) {
+    lastMem = millis();
+    Serial.printf("[mem] interna libre=%u mín=%u\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                  (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
+  }
   delay(5);
 }

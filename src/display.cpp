@@ -186,7 +186,7 @@ void display_init() {
   s_disp = lv_display_create(LCD_H_RES, LCD_V_RES);
   lv_display_set_color_format(s_disp, LV_COLOR_FORMAT_RGB565);
   lv_display_set_flush_cb(s_disp, flush_cb);
-  const size_t lines = 30;
+  const size_t lines = 20;
   const size_t bytes = LCD_H_RES * lines * 2;
   void *b1 = heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   void *b2 = heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
