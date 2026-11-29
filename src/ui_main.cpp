@@ -62,7 +62,7 @@ static void rebuild_timeline(const struct tm *now) {
     bool isDone = r.minute * 60 <= sod;
     bool isNext = !isDone && !nextChip;
     lv_obj_t *c = lv_obj_create(timeline);
-    lv_obj_set_size(c, 120, 84);
+    lv_obj_set_size(c, 120, 76);
     lv_obj_set_style_radius(c, 14, 0);
     lv_obj_set_style_pad_all(c, 6, 0);
     lv_obj_set_style_border_width(c, 2, 0);
@@ -77,7 +77,7 @@ static void rebuild_timeline(const struct tm *now) {
     label(c, tt.c_str(), f24, fg);
     BellType *b = find_bell(r.type);
     lv_obj_t *n = label(c, b ? b->name.c_str() : "?", f16, fg);
-    lv_obj_set_width(n, 104);
+    lv_obj_set_size(n, 104, 20);
     lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
     lv_obj_set_style_text_align(n, LV_TEXT_ALIGN_CENTER, 0);
     if (isDone) done++;
@@ -127,7 +127,7 @@ static void build_action_bar(lv_obj_t *bar) {
   abtn.clear();
   abtn.reserve(cfg.alarms.size());
   btnBell = lv_button_create(bar);
-  lv_obj_set_size(btnBell, 200, 88);
+  lv_obj_set_size(btnBell, 236, 80);
   lv_obj_set_style_bg_color(btnBell, lv_color_hex(C_ACCENT), 0);
   lv_obj_set_style_radius(btnBell, 14, 0);
   lv_obj_t *l = label(btnBell, LV_SYMBOL_BELL "  ", f24, C_TEXT);
@@ -145,7 +145,7 @@ static void build_action_bar(lv_obj_t *bar) {
     ab.id = a.id;
     lv_obj_t *b = lv_button_create(bar);
     ab.btn = b;
-    lv_obj_set_height(b, 88);
+    lv_obj_set_height(b, 80);
     lv_obj_set_flex_grow(b, 1);
     lv_obj_set_style_bg_color(b, lv_color_hex(C_DANGER), 0);
     lv_obj_set_style_radius(b, 14, 0);
@@ -211,15 +211,15 @@ static void build_main() {
   lCount = label(scr, "", f24, C_WARN);
   lv_obj_set_width(lCount, LV_PCT(100));
   lv_obj_set_style_text_align(lCount, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_set_pos(lCount, 0, 248);
+  lv_obj_set_pos(lCount, 0, 244);
 
   // Timeline
   tlTitle = label(scr, T("Timbres de hoy"), f16, C_MUTED);
-  lv_obj_set_pos(tlTitle, 20, 288);
+  lv_obj_set_pos(tlTitle, 20, 280);
   timeline = lv_obj_create(scr);
   lv_obj_remove_style_all(timeline);
-  lv_obj_set_pos(timeline, 0, 308);
-  lv_obj_set_size(timeline, LV_PCT(100), 100);
+  lv_obj_set_pos(timeline, 0, 300);
+  lv_obj_set_size(timeline, LV_PCT(100), 86);
   lv_obj_set_style_pad_hor(timeline, 16, 0);
   lv_obj_set_flex_flow(timeline, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(timeline, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
@@ -231,8 +231,8 @@ static void build_main() {
   // Barra de acciones
   lv_obj_t *bar = lv_obj_create(scr);
   lv_obj_remove_style_all(bar);
-  lv_obj_set_pos(bar, 0, 388);
-  lv_obj_set_size(bar, LV_PCT(100), 92);
+  lv_obj_set_pos(bar, 0, 392);
+  lv_obj_set_size(bar, LV_PCT(100), 88);
   lv_obj_set_style_pad_hor(bar, 16, 0);
   lv_obj_set_style_pad_bottom(bar, 4, 0);
   lv_obj_set_flex_flow(bar, LV_FLEX_FLOW_ROW);

@@ -103,7 +103,7 @@ void page_alarms() {
     uint8_t id = a.id;
     uint32_t total = 0;
     for (auto s : a.steps) total += s;
-    String r = String(a.steps.size() / 2) + " × · " + fmt_dur(total);
+    String r = String(a.steps.size() / 2) + " " + T("timbres") + " · " + fmt_dur(total);
     list_row(content, a.name.c_str(), r.c_str(), C_DANGER, [id]() { page_alarm_edit(id); });
   }
   load(scr);

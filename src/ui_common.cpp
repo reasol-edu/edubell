@@ -450,7 +450,7 @@ void pick_text(const char *title, const String &init, bool password, int maxlen,
 
   lv_obj_t *ta = lv_textarea_create(g_overlay);
   lv_obj_set_pos(ta, 20, 56);
-  lv_obj_set_size(ta, 560, 64);
+  lv_obj_set_size(ta, 520, 64);
   lv_textarea_set_one_line(ta, true);
   lv_textarea_set_max_length(ta, maxlen);
   lv_textarea_set_password_mode(ta, password);
@@ -464,16 +464,17 @@ void pick_text(const char *title, const String &init, bool password, int maxlen,
     modal_close();
     cb(v);
   };
-  button(g_overlay, T("Cancelar"), 90, 64, C_CARD2, []() { modal_close(); });
+  button(g_overlay, T("Cancelar"), 140, 64, C_CARD2, []() { modal_close(); });
   lv_obj_t *bc = lv_obj_get_child(g_overlay, -1);
-  lv_obj_set_pos(bc, 592, 56);
+  lv_obj_set_pos(bc, 552, 56);
   button(g_overlay, LV_SYMBOL_OK, 90, 64, C_ACCENT, accept);
-  lv_obj_set_pos(lv_obj_get_child(g_overlay, -1), 692, 56);
+  lv_obj_set_pos(lv_obj_get_child(g_overlay, -1), 704, 56);
 
   if (password) {
     lv_obj_t *sw = lv_checkbox_create(g_overlay);
     lv_checkbox_set_text(sw, T("Mostrar contraseña"));
     lv_obj_set_style_text_font(sw, f20, 0);
+    lv_obj_set_style_text_color(sw, lv_color_hex(C_TEXT), 0);
     lv_obj_set_pos(sw, 24, 134);
     on(sw, LV_EVENT_VALUE_CHANGED, [=](lv_event_t *) {
       lv_textarea_set_password_mode(ta, !lv_obj_has_state(sw, LV_STATE_CHECKED));

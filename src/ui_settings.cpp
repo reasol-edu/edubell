@@ -19,7 +19,7 @@ static void back_to_settings() {
 static lv_obj_t *home_card(lv_obj_t *parent, const char *icon, const char *title, const String &sub, uint32_t color,
                            std::function<void()> fn) {
   lv_obj_t *c = card(parent);
-  lv_obj_set_size(c, 240, 132);
+  lv_obj_set_size(c, 246, 124);
   lv_obj_add_flag(c, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_set_style_bg_color(c, lv_color_hex(C_CARD2), LV_STATE_PRESSED);
   lv_obj_set_flex_flow(c, LV_FLEX_FLOW_COLUMN);

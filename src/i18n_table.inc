@@ -127,6 +127,7 @@ static const Tr TABLE[] = {
   {"Sincronizado con la red (NTP)", "Synchronised with the network (NTP)"},
   {"Timbre", "Ring"},
   {"TIMBRE", "BELL"},
+  {"timbres", "rings"},
   {"Timbres de hoy", "Today's bells"},
   {"timbres por semana", "bells per week"},
   {"Timbres", "Bells"},
