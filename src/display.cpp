@@ -7,10 +7,11 @@
 #include "display.h"
 
 static esp_lcd_panel_handle_t s_panel = nullptr;
+static uint8_t s_bl = 100;   // último brillo pedido (se restaura tras una escritura en flash)
 static lv_display_t *s_disp = nullptr;
 
 // ---------------------------------------------------------------- panel
-static void panel_init() {
+static esp_err_t panel_init() {
   esp_lcd_rgb_panel_config_t cfg = {};
   cfg.clk_src = LCD_CLK_SRC_DEFAULT;
   cfg.timings.pclk_hz = LCD_PCLK_HZ;
@@ -44,17 +45,19 @@ static void panel_init() {
   cfg.flags.fb_in_psram = 1;
   cfg.flags.bb_invalidate_cache = 0;
 
-  ESP_ERROR_CHECK(esp_lcd_new_rgb_panel(&cfg, &s_panel));
-  ESP_ERROR_CHECK(esp_lcd_panel_reset(s_panel));
-  ESP_ERROR_CHECK(esp_lcd_panel_init(s_panel));
+  esp_err_t e = esp_lcd_new_rgb_panel(&cfg, &s_panel);
+  if (e == ESP_OK) e = esp_lcd_panel_reset(s_panel);
+  if (e == ESP_OK) e = esp_lcd_panel_init(s_panel);
+  if (e != ESP_OK && s_panel) { esp_lcd_panel_del(s_panel); s_panel = nullptr; }
+  return e;
 }
 
 void display_set_backlight(uint8_t percent) {
   if (percent > 100) percent = 100;
+  if (percent > 0) s_bl = percent;
   ledcWrite(PIN_LCD_BL, (uint32_t)percent * 255 / 100);
 }
 
-static uint8_t s_bl = 100;
 static bool s_ready = false;
 
 bool display_suspend() {
@@ -67,7 +70,16 @@ bool display_suspend() {
 
 void display_resume(bool wasSuspended) {
   if (!wasSuspended) return;
-  panel_init();
+  esp_err_t e = ESP_FAIL;
+  for (int i = 0; i < 3 && e != ESP_OK; i++) {
+    e = panel_init();
+    if (e != ESP_OK) delay(50);
+  }
+  if (e != ESP_OK) {   // sin memoria para recrear el panel: reinicio limpio en lugar de quedarse sin pantalla
+    Serial.printf("[display] no se pudo recrear el panel (%d): reiniciando\n", (int)e);
+    delay(100);
+    ESP.restart();
+  }
   // Repintar todo (el framebuffer nuevo está vacío) y encender cuando ya se haya dibujado.
   lv_obj_invalidate(lv_screen_active());
   lv_obj_invalidate(lv_layer_top());
@@ -198,7 +210,7 @@ static void flush_cb(lv_display_t *disp, const lv_area_t *a, uint8_t *px) {
 void display_init() {
   ledcAttach(PIN_LCD_BL, 5000, 8);
   display_set_backlight(0);
-  panel_init();
+  ESP_ERROR_CHECK(panel_init());
   touch_init();
 
   lv_init();

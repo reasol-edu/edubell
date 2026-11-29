@@ -59,10 +59,11 @@ const TABS=[['home','Inicio'],['programs','Programas'],['bells','Timbres'],['ala
 function nav(){$('nav').innerHTML=TABS.map(([k,n])=>`<button class="${k===view?'on':''}" onclick="go('${k}')">${t(n)}</button>`).join('')}
 function go(k){view=k;nav();VIEWS[k]()}
 // ---------- Inicio
-async function home(){await run(async()=>{const s=await api('/api/state');L=s.lang||L;$('c').textContent=s.center;$('clk').textContent=s.time||t('Hora no configurada');nav();
+async function home(){await run(async()=>{const s=await api('/api/state');HA=s.alarms;L=s.lang||L;$('c').textContent=s.center;$('clk').textContent=s.time||t('Hora no configurada');nav();
  $('v').innerHTML=(s.active?`<div id="alarm" style="display:block">${t('ALARMA ACTIVA: ')}${esc(s.active)}</div><button class="b ok big" onclick="stopA()">${t('Detener alarma')}</button>`:'')+
- s.alarms.map(a=>`<button class="b da big" onclick="startA(${a.id},'${esc(a.name).replace(/'/g,'')}')">${t('Activar: ')}${esc(a.name)}</button>`).join('')})}
-async function startA(id,n){if(!confirm(t('¿Activar la alarma "')+n+'"?'))return;await run(async()=>{await api('/api/alarm?id='+id,{});home()})}
+ s.alarms.map(a=>`<button class="b da big" onclick="startA(${a.id})">${t('Activar: ')}${esc(a.name)}</button>`).join('')})}
+let HA=[];
+async function startA(id){const a=HA.find(x=>x.id===id);if(!a||!confirm(t('¿Activar la alarma "')+a.name+'"?'))return;await run(async()=>{await api('/api/alarm?id='+id,{});home()})}
 async function stopA(){await run(async()=>{await api('/api/alarm/stop',{});home()})}
 // ---------- Programas
 let PR=null,EP=null,ED=0;

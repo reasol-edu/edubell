@@ -34,9 +34,10 @@ static bool guard(bool post) {
   if (post && !S->hasHeader("X-EduBell")) { fail(403, "Falta la cabecera X-EduBell"); return false; }
   return true;
 }
-static void changed(bool restartUi = false) {
-  cfg_save();
+static bool changed(bool restartUi = false) {
+  bool ok = cfg_save();
   if (restartUi) ui::main_invalidate();
+  return ok;
 }
 static bool valid_dm(int d, int m) {
   static const int dim[] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -90,7 +91,7 @@ static void center_set() {
   cfg.nonSchool = ns;
   sort_nonschool();
   cfg.lang = lang;
-  changed(true);
+  if (!changed(true)) { fail(500, "No se pudo guardar la configuración"); return; }
   center_get();
 }
 
@@ -115,24 +116,37 @@ static void datetime_get() {
   send_json(d);
 }
 
+static bool leap(int y) { return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0; }
+
 static void datetime_set() {
   if (!guard(true)) return;
   JsonDocument d;
   if (!read_body(d)) return;
+  // 1) validar todo antes de tocar nada
+  int tz = cfg.tz;
+  bool ntp = cfg.ntp;
   if (!d["tz"].isNull()) {
-    int tz = d["tz"];
+    tz = d["tz"] | -1;
     if (tz < 0 || tz >= TZ_COUNT) { fail(400, "Zona horaria no válida"); return; }
-    cfg.tz = tz;
   }
-  if (!d["ntp"].isNull()) cfg.ntp = d["ntp"].as<bool>();
+  if (!d["ntp"].isNull()) ntp = d["ntp"].as<bool>();
+  bool setTime = !d["set"].isNull();
+  int y = 0, mo = 0, dd = 0, h = 0, mi = 0;
+  if (setTime) {
+    if (ntp) { fail(409, "Desactiva la sincronización automática para fijar la hora a mano"); return; }
+    y = d["set"]["y"] | 0; mo = d["set"]["mo"] | 0; dd = d["set"]["d"] | 0;
+    h = d["set"]["h"] | -1; mi = d["set"]["mi"] | -1;
+    if (y < 2024 || y > 2050 || !valid_dm(dd, mo) || (mo == 2 && dd == 29 && !leap(y)) || h < 0 || h > 23 || mi < 0 || mi > 59) {
+      fail(400, "Fecha u hora no válida");
+      return;
+    }
+  }
+  // 2) aplicar
+  cfg.tz = tz;
+  cfg.ntp = ntp;
   time_apply();
-  if (!d["set"].isNull()) {
-    if (cfg.ntp) { fail(409, "Desactiva la sincronización automática para fijar la hora a mano"); return; }
-    int y = d["set"]["y"] | 0, mo = d["set"]["mo"] | 0, dd = d["set"]["d"] | 0, h = d["set"]["h"] | -1, mi = d["set"]["mi"] | -1;
-    if (y < 2024 || y > 2050 || !valid_dm(dd, mo) || h < 0 || h > 23 || mi < 0 || mi > 59) { fail(400, "Fecha u hora no válida"); return; }
-    time_set_manual(y, mo, dd, h, mi, 0);
-  }
-  changed(false);
+  if (setTime) time_set_manual(y, mo, dd, h, mi, 0);
+  if (!changed(false)) { fail(500, "No se pudo guardar la configuración"); return; }
   datetime_get();
 }
 
@@ -165,7 +179,7 @@ static void bell_save() {
     if (cfg.bells.size() >= MAX_BELLS) { fail(409, "Demasiados tipos de timbre"); return; }
     cfg.bells.push_back({next_id_bell(), name, ms});
   }
-  changed(true);
+  if (!changed(true)) { fail(500, "No se pudo guardar la configuración"); return; }
   bells_get();
 }
 
@@ -176,7 +190,7 @@ static void bell_delete() {
     if (cfg.bells[i].id == id) {
       if (bell_in_use(id)) { fail(409, "No se puede eliminar: se usa en algún programa"); return; }
       cfg.bells.erase(cfg.bells.begin() + i);
-      changed(true);
+      if (!changed(true)) { fail(500, "No se pudo guardar la configuración"); return; }
       bells_get();
       return;
     }
@@ -224,7 +238,7 @@ static void alarm_save() {
     if (cfg.alarms.size() >= MAX_ALARMS) { fail(409, "Demasiadas alarmas"); return; }
     cfg.alarms.push_back({next_id_alarm(), name, steps});
   }
-  changed(true);
+  if (!changed(true)) { fail(500, "No se pudo guardar la configuración"); return; }
   alarms_get();
 }
 
@@ -235,7 +249,7 @@ static void alarm_delete() {
     if (cfg.alarms[i].id == id) {
       if (bell_alarm_active() == id) bell_alarm_stop();
       cfg.alarms.erase(cfg.alarms.begin() + i);
-      changed(true);
+      if (!changed(true)) { fail(500, "No se pudo guardar la configuración"); return; }
       alarms_get();
       return;
     }
@@ -276,12 +290,14 @@ static void program_save() {
   Program np;
   np.name = name;
   int di = 0;
-  for (JsonArray da : days) {
+  for (JsonVariant dv : days) {
+    if (!dv.is<JsonArray>()) { fail(400, "Lista de timbres no válida"); return; }
+    JsonArray da = dv.as<JsonArray>();
     if (da.size() % 2 || da.size() > 400) { fail(400, "Lista de timbres no válida"); return; }
     for (size_t k = 0; k < da.size(); k += 2) {
       int m = da[k] | -1, t = da[k + 1] | 0;
       if (m < 0 || m > 1439) { fail(400, "Hora no válida"); return; }
-      if (!find_bell(t)) { fail(400, "Tipo de timbre inexistente"); return; }
+      if (t < 1 || t > 255 || !find_bell(t)) { fail(400, "Tipo de timbre inexistente"); return; }
       for (auto &r : np.day[di])
         if (r.minute == m) { fail(400, "Hay dos timbres a la misma hora el mismo día"); return; }
       np.day[di].push_back({(uint16_t)m, (uint8_t)t});
@@ -301,7 +317,7 @@ static void program_save() {
     cfg.programs.push_back(np);
     if (!cfg.activeProgram) cfg.activeProgram = np.id;
   }
-  changed(true);
+  if (!changed(true)) { fail(500, "No se pudo guardar la configuración"); return; }
   programs_get();
 }
 
@@ -312,7 +328,7 @@ static void program_delete() {
     if (cfg.programs[i].id == id) {
       cfg.programs.erase(cfg.programs.begin() + i);
       if (cfg.activeProgram == id) cfg.activeProgram = 0;
-      changed(true);
+      if (!changed(true)) { fail(500, "No se pudo guardar la configuración"); return; }
       programs_get();
       return;
     }
@@ -326,7 +342,7 @@ static void program_activate() {
   int id = d["id"] | 0;
   if (id && !find_program(id)) { fail(404, "Programa inexistente"); return; }
   cfg.activeProgram = id;  // 0 = ningún programa
-  changed(true);
+  if (!changed(true)) { fail(500, "No se pudo guardar la configuración"); return; }
   programs_get();
 }
 

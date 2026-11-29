@@ -58,7 +58,6 @@ static String build_json() {
 bool cfg_save() {
   String out = build_json();
   if (out == lastSaved) return true;  // sin cambios: ni escritura en flash ni parpadeo de pantalla
-  cfg_rev++;
   // Escribir en flash desactiva la caché y desincroniza el panel RGB: se apaga y recrea alrededor.
   bool susp = display_suspend();
   File f = LittleFS.open("/config.tmp", "w");
@@ -72,7 +71,7 @@ bool cfg_save() {
     ok = LittleFS.rename("/config.tmp", CFG_PATH);
   }
   display_resume(susp);
-  if (ok) lastSaved = out;
+  if (ok) { lastSaved = out; cfg_rev++; }
   return ok;
 }
 
