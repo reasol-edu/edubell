@@ -11,6 +11,9 @@
 #include "netmgr.h"
 #include "ui.h"
 
+// La UI de LVGL + lambdas + ArduinoJson puede superar los 8 KB por defecto del loopTask.
+SET_LOOP_TASK_STACK_SIZE(20 * 1024);
+
 void setup() {
   // Lo primero: relé en reposo (evita que suene el timbre durante el arranque).
   pinMode(PIN_RELAY, OUTPUT);

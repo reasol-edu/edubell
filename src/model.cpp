@@ -59,7 +59,6 @@ bool cfg_save() {
   cfg_rev++;
   JsonDocument d;
   d["center"] = cfg.centerName;
-  d["ts"] = JsonArray();
   d["ts"][0] = cfg.termStartD; d["ts"][1] = cfg.termStartM;
   d["te"][0] = cfg.termEndD;   d["te"][1] = cfg.termEndM;
   JsonArray ns = d["nonSchool"].to<JsonArray>();
