@@ -54,6 +54,10 @@ void display_set_backlight(uint8_t percent) {
   ledcWrite(PIN_LCD_BL, (uint32_t)percent * 255 / 100);
 }
 
+void display_resync() {
+  if (s_panel) esp_lcd_rgb_panel_restart(s_panel);
+}
+
 // ---------------------------------------------------------------- touch GT911
 #define GT911_REG_STATUS 0x814E
 #define GT911_REG_POINT1 0x8150

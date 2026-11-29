@@ -49,6 +49,8 @@ Al activarse una alarma, el **programa se suspende** y suena el patrón de la al
 
 ![Alarma activa](img/main_alarm.png)
 
+El **círculo con la campana** se rellena mientras el timbre está sonando y se queda vacío durante las pausas del patrón, así sabes en qué punto del ciclo está.
+
 Para pararla, toca **DETENER ALARMA** y confirma. El programa se reanuda con normalidad; los timbres que hubieran sonado durante la alarma no se repiten.
 
 ## Si no hay hora fiable

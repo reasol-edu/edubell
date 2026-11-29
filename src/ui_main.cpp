@@ -24,6 +24,8 @@ static lv_obj_t *timeline = nullptr, *tlTitle = nullptr;
 static lv_obj_t *btnBell = nullptr;
 static std::vector<AlarmBtn> abtn;
 static lv_obj_t *alarmOverlay = nullptr;
+static lv_obj_t *alarmIcon = nullptr;   // círculo con campana: relleno = relé activo (timbre sonando)
+static int alarmIconState = -1;
 static bool invalid = false;
 static uint32_t tlSig = 0xFFFFFFFF;
 static int lastSec = -1;
@@ -95,6 +97,16 @@ static void rebuild_timeline(const struct tm *now) {
   }
 }
 
+static void update_alarm_icon() {
+  if (!alarmOverlay || !alarmIcon) return;
+  int on = bell_relay_on() ? 1 : 0;
+  if (on == alarmIconState) return;
+  alarmIconState = on;
+  lv_obj_set_style_bg_color(alarmIcon, lv_color_white(), 0);
+  lv_obj_set_style_bg_opa(alarmIcon, on ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+  lv_obj_set_style_text_color(lv_obj_get_child(alarmIcon, 0), on ? lv_color_hex(0x8B1A12) : lv_color_hex(0xFFD6D2), 0);
+}
+
 static void update_alarm_overlay() {
   uint8_t id = bell_alarm_active();
   if (id && !alarmOverlay) {
@@ -112,6 +124,19 @@ static void update_alarm_overlay() {
     lv_label_set_text(t, T("ALARMA ACTIVA"));
     AlarmType *a = find_alarm(id);
     label(alarmOverlay, a ? a->name.c_str() : "", f48, C_TEXT);
+    alarmIcon = lv_obj_create(alarmOverlay);
+    lv_obj_remove_style_all(alarmIcon);
+    lv_obj_set_size(alarmIcon, 84, 84);
+    lv_obj_set_style_radius(alarmIcon, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_border_width(alarmIcon, 4, 0);
+    lv_obj_set_style_border_color(alarmIcon, lv_color_white(), 0);
+    lv_obj_remove_flag(alarmIcon, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_t *bi = lv_label_create(alarmIcon);
+    lv_label_set_text(bi, LV_SYMBOL_BELL);
+    lv_obj_set_style_text_font(bi, &lv_font_montserrat_28, 0);
+    lv_obj_center(bi);
+    alarmIconState = -1;
+    update_alarm_icon();
     label(alarmOverlay, T("El programa de timbres está suspendido"), f24, 0xFFD6D2);
     button(alarmOverlay, T("DETENER ALARMA"), 420, 90, 0x000000, []() {
       confirm(T("Detener alarma"), T("¿Seguro que quieres detener la alarma y reanudar el programa?"),
@@ -120,6 +145,7 @@ static void update_alarm_overlay() {
   } else if (!id && alarmOverlay) {
     lv_obj_delete(alarmOverlay);
     alarmOverlay = nullptr;
+    alarmIcon = nullptr;
   }
 }
 
@@ -341,6 +367,8 @@ void tick() {
       }
     }
   }
+
+  update_alarm_icon();   // el icono sigue al relé (cada vuelta: los tramos pueden ser de 100 ms)
 
   if (now - last < 200) return;
   last = now;

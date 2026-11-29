@@ -3,6 +3,7 @@
 #include "model.h"
 #include <ArduinoJson.h>
 #include <LittleFS.h>
+#include "display.h"
 
 static const char *CFG_PATH = "/config.json";
 
@@ -46,13 +47,22 @@ bool cfg_save() {
     }
   }
   // Escritura atómica: fichero temporal + renombrado.
+  // Serializar en RAM y escribir de una vez: menos operaciones de flash = menos tiempo con la
+  // caché desactivada, que es cuando el panel RGB pierde el sincronismo.
+  String out;
+  serializeJson(d, out);
   File f = LittleFS.open("/config.tmp", "w");
   if (!f) return false;
-  serializeJson(d, f);
+  size_t n = f.write((const uint8_t *)out.c_str(), out.length());
   f.close();
-  if (LittleFS.rename("/config.tmp", CFG_PATH)) return true;
-  LittleFS.remove(CFG_PATH);  // por si el sistema de ficheros no sobrescribe en rename
-  return LittleFS.rename("/config.tmp", CFG_PATH);
+  if (n != out.length()) { LittleFS.remove("/config.tmp"); return false; }
+  bool ok = LittleFS.rename("/config.tmp", CFG_PATH);
+  if (!ok) {
+    LittleFS.remove(CFG_PATH);  // por si el sistema de ficheros no sobrescribe en rename
+    ok = LittleFS.rename("/config.tmp", CFG_PATH);
+  }
+  display_resync();  // tras tocar la flash el panel puede haberse desplazado: reiniciar su DMA
+  return ok;
 }
 
 bool cfg_load() {
