@@ -2,6 +2,8 @@
 #include "model.h"
 #include "timeutil.h"
 #include "bell.h"
+#include "webapi.h"
+#include "web_page.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
@@ -17,33 +19,7 @@ static uint32_t lastRetry = 0;
 static String mdnsName;
 
 // ------------------------------------------------------------------ web
-static const char PAGE[] PROGMEM = R"HTML(<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>EduBell</title>
-<style>
-body{font-family:system-ui,sans-serif;margin:0;background:#101822;color:#e8eef5}
-header{padding:16px 20px;background:#1b2838;font-size:20px;font-weight:600}
-main{padding:20px;max-width:560px;margin:auto}
-#st{margin:8px 0 20px;color:#9fb3c8}
-button{display:block;width:100%;padding:18px;margin:10px 0;font-size:18px;border:0;border-radius:12px;background:#c0392b;color:#fff;font-weight:600}
-button.stop{background:#2d7d46}
-#alarm{display:none;padding:14px;border-radius:12px;background:#7a1c14;margin-bottom:14px;font-weight:600}
-</style></head><body><header id="c">EduBell</header><main>
-<div id="st">…</div><div id="alarm"></div><div id="bt"></div>
-<button class="stop" id="stop" style="display:none" onclick="stopA()">Detener alarma</button></main>
-<script>
-async function load(){try{const r=await fetch('/api/state');const s=await r.json();
-document.getElementById('c').textContent=s.center;
-document.getElementById('st').textContent=s.time||'Hora no configurada';
-const a=document.getElementById('alarm'),st=document.getElementById('stop');
-if(s.active){a.style.display='block';a.textContent='ALARMA ACTIVA: '+s.active;st.style.display='block'}else{a.style.display='none';st.style.display='none'}
-const bt=document.getElementById('bt');bt.innerHTML='';
-s.alarms.forEach(x=>{const b=document.createElement('button');b.textContent='Activar: '+x.name;
-b.onclick=()=>startA(x.id,x.name);bt.appendChild(b)})}catch(e){}}
-async function startA(id,n){if(!confirm('¿Activar la alarma "'+n+'"?'))return;
-await fetch('/api/alarm?id='+id,{method:'POST',headers:{'X-EduBell':'1'}});load()}
-async function stopA(){await fetch('/api/alarm/stop',{method:'POST',headers:{'X-EduBell':'1'}});load()}
-load();setInterval(load,3000);
-</script></body></html>)HTML";
+
 
 static bool auth() {
   if (cfg.remotePass.isEmpty()) return false;
@@ -67,6 +43,7 @@ static void web_setup() {
     if (!auth()) return;
     JsonDocument d;
     d["center"] = cfg.centerName;
+    d["lang"] = cfg.lang == 1 ? "en" : "es";
     struct tm t;
     if (time_now(t)) {
       char b[24];
@@ -98,6 +75,7 @@ static void web_setup() {
     bell_alarm_stop();
     server.send(200, "text/plain", "ok");
   });
+  webapi_setup(server, auth);
   server.onNotFound([]() { server.send(404, "text/plain", "404"); });
 }
 

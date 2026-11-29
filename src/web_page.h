@@ -1,0 +1,156 @@
+#pragma once
+// Interfaz web de EduBell (una sola página). Se sirve desde "/" y usa la API de webapi.cpp.
+static const char PAGE[] PROGMEM = R"HTML(<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>EduBell</title>
+<style>
+:root{--bg:#0e1621;--card:#182433;--card2:#223348;--tx:#e8eef5;--mu:#8fa3b8;--ac:#3b82f6;--ok:#2e9e6b;--wa:#f59e0b;--da:#d64545}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--tx)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--card);font-weight:600;font-size:18px;gap:12px}
+#clk{color:var(--mu);font-weight:400;font-size:15px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--card)}
+nav button{flex:none;background:var(--card2);color:var(--tx);border:0;border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer}
+nav button.on{background:var(--ac)}
+main{padding:16px;max-width:760px;margin:auto}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 12px}
+.card.act{outline:2px solid var(--ok)}
+h2{font-size:18px;margin:6px 0 12px}h3{font-size:15px;color:var(--mu);margin:14px 0 6px;font-weight:600}
+label{display:block;font-size:13px;color:var(--mu);margin:8px 0 4px}
+input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #33475d;background:var(--bg);color:var(--tx);font-size:16px}
+input[type=checkbox]{width:auto}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row>.fix{flex:none}
+button.b{border:0;border-radius:10px;padding:11px 16px;font-size:15px;font-weight:600;color:#fff;background:var(--ac);cursor:pointer}
+button.b.g{background:var(--card2)}button.b.ok{background:var(--ok)}button.b.da{background:var(--da)}button.b.big{width:100%;padding:16px;font-size:18px;margin:8px 0}
+.mu{color:var(--mu);font-size:13px}.tabs{display:flex;gap:4px;margin:8px 0}.tabs button{flex:1;padding:8px 2px;border:0;border-radius:8px;background:var(--card2);color:var(--tx);cursor:pointer;font-size:14px}
+.tabs button.on{background:var(--ac)}.ring{display:flex;gap:8px;margin:6px 0}.ring input{width:120px;flex:none}.ring select{flex:1}
+.chip{display:inline-block;background:var(--card2);border-radius:16px;padding:6px 12px;margin:3px;cursor:pointer}
+#alarm{display:none;padding:14px;border-radius:12px;background:#7a1c14;margin-bottom:14px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000c;border:1px solid var(--mu);border-radius:20px;padding:10px 20px;display:none;max-width:90%}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;border-right:1px solid var(--bg)}
+</style></head><body>
+<header><span id="c">EduBell</span><span id="clk"></span></header>
+<nav id="nav"></nav><main id="v"></main><div id="toast"></div>
+<script>
+const EN={'Inicio':'Home','Programas':'Programs','Timbres':'Bells','Alarmas':'Alarms','Fecha y hora':'Date & time','Centro':'School',
+'Hora no configurada':'Time not set','ALARMA ACTIVA: ':'ALARM ACTIVE: ','Detener alarma':'Stop alarm','Activar: ':'Start: ','¿Activar la alarma "':'Start alarm "',
+'Ninguno (sin timbres programados)':'None (no scheduled bells)','En vigor':'In effect','Activar':'Activate','Editar':'Edit','Eliminar':'Delete','Nuevo programa':'New program',
+'Nombre':'Name','Guardar':'Save','Cancelar':'Cancel','Añadir timbre':'Add bell','Copiar a…':'Copy to…','Copiar':'Copy','Vaciar día':'Clear day','timbres':'bells',
+'Lun':'Mon','Mar':'Tue','Mié':'Wed','Jue':'Thu','Vie':'Fri','Sáb':'Sat','Dom':'Sun','Guardado':'Saved','Eliminado':'Deleted','¿Eliminar?':'Delete?',
+'Duración (s)':'Duration (s)','Nuevo tipo de timbre':'New bell type','En uso':'In use','Nueva alarma':'New alarm','Timbre':'Ring','Pausa':'Pause','+ par':'+ pair','− último par':'− last pair',
+'El patrón se repite indefinidamente':'The pattern repeats indefinitely','Sincronización automática (NTP)':'Automatic sync (NTP)','Zona horaria':'Time zone',
+'Fijar fecha y hora manualmente':'Set date and time manually','Aplicar':'Apply','Desactiva la sincronización para fijar la hora a mano':'Disable sync to set the time manually',
+'Horario de verano activo':'Daylight saving time active','Horario estándar':'Standard time','Nombre del centro':'School name','Inicio del período lectivo':'Start of school term',
+'Fin del período lectivo':'End of school term','Idioma':'Language','Días no lectivos':'Non-school days','Añadir':'Add','Toca un día para quitarlo':'Tap a day to remove it',
+'Día':'Day','Mes':'Month','Se repiten cada año':'Repeated every year','Error':'Error'};
+let L='es';const t=s=>(L==='en'&&EN[s])||s;
+const MES={es:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
+en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const DIAS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2800)}
+async function api(p,body){const o=body===undefined?{}:{method:'POST',headers:{'X-EduBell':'1','Content-Type':'application/json'},body:JSON.stringify(body)};
+ const r=await fetch(p,o);let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||r.status);return j}
+async function run(f){try{await f()}catch(e){toast(t('Error')+': '+e.message)}}
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const toMin=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
+const sec=ms=>(ms/1000).toString(); const toMs=v=>Math.round(parseFloat(String(v).replace(',','.'))*1000);
+let view='home';
+const TABS=[['home','Inicio'],['programs','Programas'],['bells','Timbres'],['alarms','Alarmas'],['datetime','Fecha y hora'],['center','Centro']];
+function nav(){$('nav').innerHTML=TABS.map(([k,n])=>`<button class="${k===view?'on':''}" onclick="go('${k}')">${t(n)}</button>`).join('')}
+function go(k){view=k;nav();VIEWS[k]()}
+// ---------- Inicio
+async function home(){await run(async()=>{const s=await api('/api/state');L=s.lang||L;$('c').textContent=s.center;$('clk').textContent=s.time||t('Hora no configurada');nav();
+ $('v').innerHTML=(s.active?`<div id="alarm" style="display:block">${t('ALARMA ACTIVA: ')}${esc(s.active)}</div><button class="b ok big" onclick="stopA()">${t('Detener alarma')}</button>`:'')+
+ s.alarms.map(a=>`<button class="b da big" onclick="startA(${a.id},'${esc(a.name).replace(/'/g,'')}')">${t('Activar: ')}${esc(a.name)}</button>`).join('')})}
+async function startA(id,n){if(!confirm(t('¿Activar la alarma "')+n+'"?'))return;await run(async()=>{await api('/api/alarm?id='+id,{});home()})}
+async function stopA(){await run(async()=>{await api('/api/alarm/stop',{});home()})}
+// ---------- Programas
+let PR=null,EP=null,ED=0;
+async function programs(){await run(async()=>{PR=await api('/api/programs');EP=null;renderPrograms()})}
+function renderPrograms(){const none=!PR.programs.some(p=>p.id===PR.active);
+ $('v').innerHTML=`<div class="card ${none?'act':''}"><div class="row"><div><b>${t('Ninguno (sin timbres programados)')}</b></div>
+ <div class="fix">${none?'<span class="mu">✓ '+t('En vigor')+'</span>':`<button class="b ok" onclick="activate(0)">${t('Activar')}</button>`}</div></div></div>`+
+ PR.programs.map(p=>{const n=p.days.reduce((a,d)=>a+d.length/2,0);const a=p.id===PR.active;
+ return `<div class="card ${a?'act':''}"><div class="row"><div><b>${esc(p.name)}</b><div class="mu">${n} ${t('timbres')}</div></div>
+ <div class="fix row">${a?'<span class="mu">✓ '+t('En vigor')+'</span>':`<button class="b ok" onclick="activate(${p.id})">${t('Activar')}</button>`}
+ <button class="b g" onclick="editP(${p.id})">${t('Editar')}</button><button class="b da" onclick="delP(${p.id})">✕</button></div></div></div>`}).join('')+
+ `<button class="b big" onclick="editP(0)">+ ${t('Nuevo programa')}</button>`}
+async function activate(id){await run(async()=>{PR=await api('/api/program/activate',{id});renderPrograms()})}
+async function delP(id){if(!confirm(t('¿Eliminar?')))return;await run(async()=>{PR=await api('/api/program/delete',{id});renderPrograms();toast(t('Eliminado'))})}
+function editP(id){EP=id?JSON.parse(JSON.stringify(PR.programs.find(p=>p.id===id))):{id:0,name:'',days:[[],[],[],[],[],[],[]]};ED=0;renderEdit()}
+function renderEdit(){const d=EP.days[ED];const bo=sel=>PR.bells.map(b=>`<option value="${b.id}" ${b.id===sel?'selected':''}>${esc(b.name)}</option>`).join('');
+ let rows='';for(let i=0;i<d.length;i+=2)rows+=`<div class="ring"><input type="time" value="${hm(d[i])}" onchange="setT(${i},this.value)"><select onchange="setB(${i},this.value)">${bo(d[i+1])}</select><button class="b da fix" onclick="rmR(${i})">✕</button></div>`;
+ $('v').innerHTML=`<div class="card"><label>${t('Nombre')}</label><input id="pn" value="${esc(EP.name)}" oninput="EP.name=this.value">
+ <div class="tabs">${DIAS.map((n,i)=>`<button class="${i===ED?'on':''}" onclick="ED=${i};renderEdit()">${t(n)}<br>${EP.days[i].length/2}</button>`).join('')}</div>${rows}
+ <button class="b g" onclick="addR()">+ ${t('Añadir timbre')}</button> <button class="b g" onclick="clrD()">${t('Vaciar día')}</button>
+ <h3>${t('Copiar a…')}</h3><div class="row" style="gap:12px">${DIAS.map((n,i)=>i===ED?'':`<label style="display:inline;margin:0"><input type="checkbox" class="cp" value="${i}"> ${t(n)}</label>`).join('')}
+ <button class="b g fix" onclick="cpD()">${t('Copiar')}</button></div></div>
+ <div class="row"><button class="b g" onclick="programs()">${t('Cancelar')}</button><button class="b ok" onclick="saveP()">${t('Guardar')}</button></div>`}
+function sortD(){const d=EP.days[ED],p=[];for(let i=0;i<d.length;i+=2)p.push([d[i],d[i+1]]);p.sort((a,b)=>a[0]-b[0]);EP.days[ED]=p.flat()}
+function setT(i,v){EP.days[ED][i]=toMin(v);sortD();renderEdit()}
+function setB(i,v){EP.days[ED][i+1]=+v}
+function rmR(i){EP.days[ED].splice(i,2);renderEdit()}
+function clrD(){EP.days[ED]=[];renderEdit()}
+function addR(){if(!PR.bells.length){toast('—');return}const d=EP.days[ED];let m=480,b=PR.bells[0].id;
+ if(d.length){const l=d[d.length-2];const iv=d.length>=4?l-d[d.length-4]:60;m=Math.min(l+(iv>0?iv:60),1439);b=d[d.length-1]}
+ while(d.some((x,i)=>i%2===0&&x===m)&&m<1439)m++;d.push(m,b);sortD();renderEdit()}
+function cpD(){const src=EP.days[ED];document.querySelectorAll('.cp:checked').forEach(c=>{EP.days[+c.value]=src.slice()});renderEdit();toast(t('Copiar'))}
+async function saveP(){await run(async()=>{PR=await api('/api/program/save',EP);toast(t('Guardado'));EP=null;renderPrograms()})}
+// ---------- Timbres
+let BL=[];
+async function bells(){await run(async()=>{BL=(await api('/api/bells')).bells;renderBells()})}
+function renderBells(){$('v').innerHTML=BL.map((b,i)=>bellRow(b,i)).join('')+`<button class="b big" onclick="BL.push({id:0,name:'',ms:1500});renderBells()">+ ${t('Nuevo tipo de timbre')}</button>`}
+function bellRow(b,i){return `<div class="card"><div class="row"><div><label>${t('Nombre')}</label><input value="${esc(b.name)}" oninput="BL[${i}].name=this.value"></div>
+ <div class="fix"><label>${t('Duración (s)')}</label><input type="number" min="0.1" max="60" step="0.1" style="width:110px" value="${sec(b.ms)}" oninput="BL[${i}].ms=toMs(this.value)"></div></div>
+ <div class="row" style="margin-top:10px"><button class="b ok" onclick="saveB(${i})">${t('Guardar')}</button>
+ ${b.used?`<span class="mu fix">${t('En uso')}</span>`:`<button class="b da fix" onclick="delB(${i})">${t('Eliminar')}</button>`}</div></div>`}
+async function saveB(i){await run(async()=>{const b=BL[i];BL=(await api('/api/bell/save',{id:b.id,name:b.name,ms:b.ms})).bells;renderBells();toast(t('Guardado'))})}
+async function delB(i){const b=BL[i];if(!b.id){BL.splice(i,1);renderBells();return}if(!confirm(t('¿Eliminar?')))return;
+ await run(async()=>{BL=(await api('/api/bell/delete?id='+b.id,{})).bells;renderBells();toast(t('Eliminado'))})}
+// ---------- Alarmas
+let AL=[];
+async function alarms(){await run(async()=>{AL=(await api('/api/alarms')).alarms;renderAlarms()})}
+function renderAlarms(){$('v').innerHTML=AL.map((a,i)=>alarmCard(a,i)).join('')+`<button class="b big" onclick="AL.push({id:0,name:'',steps:[2000,2000]});renderAlarms()">+ ${t('Nueva alarma')}</button>`}
+function alarmCard(a,i){const tot=a.steps.reduce((x,y)=>x+y,0)||1;
+ const bar=a.steps.map((s,k)=>`<i style="width:${s/tot*100}%;background:${k%2?'#223348':'#d64545'}"></i>`).join('');
+ const st=a.steps.map((s,k)=>`<div class="row"><span class="mu fix" style="width:90px">${t(k%2?'Pausa':'Timbre')} ${Math.floor(k/2)+1}</span>
+ <input type="number" min="0.1" max="60" step="0.1" value="${sec(s)}" oninput="AL[${i}].steps[${k}]=toMs(this.value)"></div>`).join('');
+ return `<div class="card"><label>${t('Nombre')}</label><input value="${esc(a.name)}" oninput="AL[${i}].name=this.value"><div class="bar">${bar}</div>${st}
+ <div class="mu">${t('El patrón se repite indefinidamente')}</div><div class="row" style="margin-top:10px">
+ <button class="b g" onclick="AL[${i}].steps.push(2000,2000);renderAlarms()">${t('+ par')}</button>
+ ${a.steps.length>2?`<button class="b g" onclick="AL[${i}].steps.splice(-2);renderAlarms()">${t('− último par')}</button>`:''}
+ <button class="b ok" onclick="saveA(${i})">${t('Guardar')}</button><button class="b da fix" onclick="delA(${i})">${t('Eliminar')}</button></div></div>`}
+async function saveA(i){await run(async()=>{const a=AL[i];AL=(await api('/api/alarm/save',{id:a.id,name:a.name,steps:a.steps})).alarms;renderAlarms();toast(t('Guardado'))})}
+async function delA(i){const a=AL[i];if(!a.id){AL.splice(i,1);renderAlarms();return}if(!confirm(t('¿Eliminar?')))return;
+ await run(async()=>{AL=(await api('/api/alarm/delete?id='+a.id,{})).alarms;renderAlarms();toast(t('Eliminado'))})}
+// ---------- Fecha y hora
+async function datetime(){await run(async()=>{const d=await api('/api/datetime');const n=d.now;
+ const loc=n?`${n.y}-${String(n.mo).padStart(2,'0')}-${String(n.d).padStart(2,'0')}T${String(n.h).padStart(2,'0')}:${String(n.mi).padStart(2,'0')}`:'';
+ $('v').innerHTML=`<div class="card"><div class="row"><label style="display:inline;margin:0"><input type="checkbox" id="ntp" ${d.ntp?'checked':''} onchange="dtSave({ntp:this.checked})"> ${t('Sincronización automática (NTP)')}</label></div>
+ <label>${t('Zona horaria')}</label><select onchange="dtSave({tz:+this.value})">${d.tzs.map((z,i)=>`<option value="${i}" ${i===d.tz?'selected':''}>${esc(z)}</option>`).join('')}</select>
+ <div class="mu" style="margin-top:8px">${n?`UTC${d.offset?d.offset.slice(0,3)+':'+d.offset.slice(3):''} · ${t(d.dst?'Horario de verano activo':'Horario estándar')}`:t('Hora no configurada')}</div></div>
+ <div class="card"><h2>${t('Fijar fecha y hora manualmente')}</h2><input type="datetime-local" id="dt" value="${loc}" ${d.ntp?'disabled':''}>
+ ${d.ntp?`<div class="mu">${t('Desactiva la sincronización para fijar la hora a mano')}</div>`:''}
+ <button class="b ok big" ${d.ntp?'disabled':''} onclick="dtSet()">${t('Aplicar')}</button></div>`})}
+async function dtSave(o){await run(async()=>{await api('/api/datetime',o);toast(t('Guardado'));datetime()})}
+async function dtSet(){const v=$('dt').value;if(!v)return;const [dd,tm]=v.split('T'),[y,mo,d]=dd.split('-').map(Number),[h,mi]=tm.split(':').map(Number);
+ await run(async()=>{await api('/api/datetime',{set:{y,mo,d,h,mi}});toast(t('Guardado'));datetime()})}
+// ---------- Centro
+let CE=null;
+async function center(){await run(async()=>{CE=await api('/api/center');renderCenter()})}
+function dmSel(id,d,m){return `<div class="row"><select id="${id}d">${Array.from({length:31},(_,i)=>`<option ${i+1===d?'selected':''}>${i+1}</option>`).join('')}</select>
+ <select id="${id}m">${MES[L].map((n,i)=>`<option value="${i+1}" ${i+1===m?'selected':''}>${n}</option>`).join('')}</select></div>`}
+function renderCenter(){$('v').innerHTML=`<div class="card"><label>${t('Nombre del centro')}</label><input id="cn" value="${esc(CE.name)}">
+ <label>${t('Inicio del período lectivo')}</label>${dmSel('s',CE.ts[0],CE.ts[1])}<label>${t('Fin del período lectivo')}</label>${dmSel('e',CE.te[0],CE.te[1])}
+ <label>${t('Idioma')}</label><select id="cl">${CE.langs.map((n,i)=>`<option value="${i}" ${i===CE.lang?'selected':''}>${n}</option>`).join('')}</select></div>
+ <div class="card"><h2>${t('Días no lectivos')}</h2><div class="mu">${t('Toca un día para quitarlo')} · ${t('Se repiten cada año')}</div><div id="ns">${nsChips()}</div>
+ <h3>${t('Añadir')}</h3>${dmSel('n',1,1)}<button class="b g" style="margin-top:8px" onclick="addNs()">${t('Añadir')}</button></div>
+ <button class="b ok big" onclick="saveC()">${t('Guardar')}</button>`}
+function nsChips(){return CE.nonSchool.map(v=>`<span class="chip" onclick="rmNs(${v})">${v%100} ${MES[L][Math.floor(v/100)-1]} ✕</span>`).join('')||'—'}
+function addNs(){const v=+$('nm').value*100+ +$('nd').value;if(!CE.nonSchool.includes(v)){CE.nonSchool.push(v);CE.nonSchool.sort((a,b)=>a-b)}$('ns').innerHTML=nsChips()}
+function rmNs(v){CE.nonSchool=CE.nonSchool.filter(x=>x!==v);$('ns').innerHTML=nsChips()}
+async function saveC(){await run(async()=>{const o={name:$('cn').value,ts:[+$('sd').value,+$('sm').value],te:[+$('ed').value,+$('em').value],nonSchool:CE.nonSchool,lang:+$('cl').value};
+ CE=await api('/api/center',o);L=['es','en'][CE.lang]||'es';nav();$('c').textContent=CE.name;renderCenter();toast(t('Guardado'))})}
+const VIEWS={home,programs,bells,alarms,datetime,center};
+home();setInterval(()=>{if(view==='home')home()},4000);
+</script></body></html>)HTML";
