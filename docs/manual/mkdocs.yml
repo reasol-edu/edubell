@@ -1,0 +1,54 @@
+site_name: EduBell · Manual de usuario
+site_description: Gestor de timbres para centros educativos con pantalla táctil
+copyright: !ENV [MANUAL_COPYRIGHT, "EduBell · gestor de timbres para centros educativos"]
+docs_dir: .
+site_dir: ../manual-site
+use_directory_urls: false
+
+exclude_docs: |
+  README.md
+  requirements.txt
+
+theme:
+  name: material
+  language: es
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
+  palette:
+    primary: custom
+    accent: custom
+  features:
+    - navigation.instant
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+    - toc.integrate
+
+extra_css:
+  - assets/theme.css
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+
+nav:
+  - Bienvenida: index.md
+  - La pantalla principal: 01-pantalla-principal.md
+  - Configuración: 02-configuracion.md
+  - Programas de timbres: 03-programas.md
+  - Tipos de timbre: 04-timbres.md
+  - Alarmas: 05-alarmas.md
+  - Fecha y hora: 06-fecha-hora.md
+  - Centro educativo: 07-centro-educativo.md
+  - WiFi: 08-wifi.md
+  - Acceso remoto: 09-acceso-remoto.md
+  - 'Anexo: Instalación y conexión del timbre': 10-instalacion.md
+  - 'Anexo: Preguntas frecuentes': 11-faq.md
