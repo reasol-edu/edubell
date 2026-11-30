@@ -66,7 +66,7 @@ Pines, revisiones de la placa y tiempos del panel: [`include/board_pins.h`](incl
 
 ## Compilar y grabar
 
-Requiere [PlatformIO](https://platformio.org) (a menudo fuera del `PATH`: `~/.platformio/penv/bin/pio`).
+Requiere [PlatformIO](https://platformio.org) (a menudo fuera del `PATH`: `~/.platformio/penv/bin/pio`). La plataforma pioarduino está **fijada** a una versión concreta (Arduino 3.3.8 / IDF 5.5) en `platformio.ini`.
 
 ```bash
 pio run                # compila

@@ -85,7 +85,9 @@ jobs:
         run: pip install platformio
 
       - name: Build · ${{ matrix.env }}
-        run: pio run --environment ${{ matrix.env }} | tee build.log
+        run: |
+          set -o pipefail
+          pio run --environment ${{ matrix.env }} | tee build.log
 
       # Tamaño del binario y uso de RAM/Flash en el resumen de la ejecución
       - name: Informe de tamaño
