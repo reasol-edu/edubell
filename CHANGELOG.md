@@ -5,10 +5,6 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
-### Fixed
-
-- La comprobación de actualizaciones fallaba con «Memoria libre insuficiente para TLS» (32 KB libres de RAM interna). Ahora LVGL usa un solo búfer de dibujo (−32 KB) y la pila del bucle principal baja a 12 KB; los umbrales de TLS pasan a 45 KB libres y un bloque de 20 KB.
-
 ## [1.0.0] - 2026-11-30
 
 Primera versión estable, probada en la placa Sunton ESP32-8048S070C (ESP32-S3 N16R8, panel RGB 800×480 y táctil GT911).
@@ -48,7 +44,7 @@ Primera versión estable, probada en la placa Sunton ESP32-8048S070C (ESP32-S3 N
 
 - Las contraseñas de la WiFi y del acceso remoto se guardan sin cifrar en la memoria del aparato.
 - Al guardar cambios y al instalar una actualización la pantalla se apaga un instante: la escritura en flash desincroniza el panel RGB y se recrea después.
-- La actualización remota necesita ~50 KB de RAM interna contigua para el apretón TLS y no se ha probado todavía con una release real en la placa.
+- La actualización remota necesita ~45 KB de RAM interna libre (y un bloque contiguo de 20 KB) para el apretón TLS; para dejarla, LVGL usa un solo búfer de dibujo. Aún no se ha probado con una release real en la placa.
 - Los créditos de terceros están en [`NOTICE.md`](NOTICE.md).
 
 [Unreleased]: https://github.com/reasol-edu/edubell/compare/v1.0.0...HEAD
