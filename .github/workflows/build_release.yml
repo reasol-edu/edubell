@@ -1,0 +1,161 @@
+name: Build & Release Firmware
+
+# Al publicar una etiqueta v* (p. ej. v1.1.0) compila el firmware de cada entorno de platformio.ini y crea la
+# release de GitHub con los binarios. La actualización remota del propio aparato (src/fw_update.cpp) descarga
+# de esa release el fichero «edubell_<entorno>_<etiqueta>.bin» y verifica su SHA-256.
+#
+# Antes de tagear: subir la versión en include/version.h y añadir su sección «## [X.Y.Z]» al CHANGELOG.md.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  # ── 1. Comprobaciones previas y lista de entornos ─────────────────────────
+  prepare:
+    name: Preparar
+    runs-on: ubuntu-latest
+    outputs:
+      envs: ${{ steps.get-envs.outputs.envs }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Comprobar que la etiqueta, version.h y el CHANGELOG coinciden
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VER="${TAG#v}"
+          DEF=$(sed -n 's/^#define EDUBELL_VERSION "\(.*\)"/\1/p' include/version.h)
+          if [ "$DEF" != "$VER" ]; then
+            echo "::error::include/version.h declara $DEF y la etiqueta es $TAG"; exit 1
+          fi
+          if ! grep -q "^## \[$VER\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md no tiene la sección ## [$VER]"; exit 1
+          fi
+          echo "version=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Leer entornos de platformio.ini
+        id: get-envs
+        run: python3 .github/scripts/get_envs.py >> "$GITHUB_OUTPUT"
+
+  # ── 2. Tests nativos ──────────────────────────────────────────────────────
+  test:
+    name: Tests nativos
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - run: pip install platformio
+      - run: pio test -e native
+
+  # ── 3. Build de cada entorno ──────────────────────────────────────────────
+  build:
+    name: Build · ${{ matrix.env }}
+    needs: [prepare, test]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true   # una release a medias (sin algún entorno) confundiría a la actualización remota
+      matrix:
+        env: ${{ fromJson(needs.prepare.outputs.envs) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # historial y etiquetas completos: scripts/git_version.py usa `git describe`
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+            .pio/libdeps
+          key: pio-${{ matrix.env }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-${{ matrix.env }}-
+
+      - run: pip install platformio
+
+      - name: Build · ${{ matrix.env }}
+        run: pio run --environment ${{ matrix.env }}
+
+      - name: Reunir los binarios
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          ENV_NAME: ${{ matrix.env }}
+        run: |
+          B=".pio/build/${ENV_NAME}"
+          mkdir -p dist
+          # Imagen para la actualización remota y para grabar en 0x10000 (conserva la configuración)
+          cp "$B/firmware.bin" "dist/edubell_${ENV_NAME}_${VERSION}.bin"
+          # Imagen única (cargador + particiones + aplicación) para grabar en 0x0 con esptool
+          cp "$B/firmware.factory.bin" "dist/edubell-completo_${ENV_NAME}_${VERSION}.bin"
+          (cd dist && sha256sum edubell*_"${ENV_NAME}"_*.bin > "SHA256SUMS_${ENV_NAME}.txt")
+          ls -la dist
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: firmware-${{ matrix.env }}
+          path: dist/*
+          if-no-files-found: error
+
+  # ── 4. Release ────────────────────────────────────────────────────────────
+  release:
+    name: Publicar release
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: firmware-*
+          path: artifacts
+          merge-multiple: true
+
+      - name: Notas de la release (sección del CHANGELOG)
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          VER="${VERSION#v}"
+          awk -v v="$VER" '
+            $0 ~ "^## \\[" v "\\]" { f = 1; next }
+            /^## \[/ { f = 0 }
+            /^\[[^]]+\]: http/ { f = 0 }
+            f' CHANGELOG.md > release_notes.md
+          if [ ! -s release_notes.md ]; then echo "::error::sección vacía en CHANGELOG.md"; exit 1; fi
+          {
+            echo
+            echo "### Cómo instalarlo"
+            echo
+            echo "- **Actualización remota** (desde la versión 1.1.0): en el aparato, *Configuración › Actualizaciones*, o en la web de acceso remoto, pestaña *Actualizaciones*."
+            echo "- **Con esptool**, imagen completa en \`0x0\` (conserva la configuración guardada):"
+            echo
+            echo '```bash'
+            echo "esptool --chip esp32s3 write-flash 0x0 edubell-completo_esp32-8048S070C_${VERSION}.bin"
+            echo '```'
+            echo
+            echo "Solo la aplicación: \`edubell_esp32-8048S070C_${VERSION}.bin\` en \`0x10000\`. Manual: https://reasol-edu.github.io/edubell/"
+          } >> release_notes.md
+          cat release_notes.md
+
+      - name: Crear la release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.version }}
+          name: EduBell ${{ needs.prepare.outputs.version }}
+          body_path: release_notes.md
+          prerelease: ${{ contains(needs.prepare.outputs.version, '-') }}
+          files: |
+            artifacts/*.bin
+            artifacts/SHA256SUMS_*.txt
+          fail_on_unmatched_files: true

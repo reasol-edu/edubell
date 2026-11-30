@@ -1,0 +1,100 @@
+name: CI
+
+# Validación en cada push a main y en cada pull request: tests nativos y compilación de cada entorno de
+# platformio.ini. No publica nada (la publicación de versiones está en build_release.yml).
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests nativos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.platformio
+          key: pio-ci-test-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-ci-test-
+
+      - name: Instalar PlatformIO
+        run: pip install platformio
+
+      - name: Tests nativos (pio test -e native)
+        run: pio test -e native
+
+  get-environments:
+    name: Detectar entornos
+    runs-on: ubuntu-latest
+    outputs:
+      envs: ${{ steps.get-envs.outputs.envs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: get-envs
+        run: python3 .github/scripts/get_envs.py >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build · ${{ matrix.env }}
+    needs: [test, get-environments]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: ${{ fromJson(needs.get-environments.outputs.envs) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # scripts/git_version.py usa `git describe`
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+            .pio/libdeps
+          key: pio-${{ matrix.env }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-${{ matrix.env }}-
+
+      - name: Instalar PlatformIO
+        run: pip install platformio
+
+      - name: Build · ${{ matrix.env }}
+        run: pio run --environment ${{ matrix.env }} | tee build.log
+
+      # Tamaño del binario y uso de RAM/Flash en el resumen de la ejecución
+      - name: Informe de tamaño
+        run: |
+          BIN=".pio/build/${{ matrix.env }}/firmware.bin"
+          SIZE=$(stat -c %s "$BIN")
+          {
+            echo "### ${{ matrix.env }}"
+            echo ""
+            echo "- firmware.bin: $((SIZE / 1024)) KB"
+            grep -E "^(RAM|Flash):" build.log | sed 's/^/- /' || true
+          } >> "$GITHUB_STEP_SUMMARY"
