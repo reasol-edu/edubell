@@ -1,7 +1,7 @@
 name: Build & Release Firmware
 
 # Al publicar una etiqueta v* (p. ej. v1.0.0) compila el firmware de cada entorno de platformio.ini y crea la
-# release de GitHub con los binarios. La actualización remota del propio aparato (src/fw_update.cpp) descarga
+# release de GitHub con los binarios y el manual en PDF. La actualización remota del propio aparato (src/fw_update.cpp) descarga
 # de esa release el fichero «edubell_<entorno>_<etiqueta>.bin» y verifica su SHA-256.
 #
 # Antes de tagear: subir la versión en include/version.h y añadir su sección «## [X.Y.Z]» al CHANGELOG.md.
@@ -108,10 +108,38 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  # ── 3b. Manual en PDF ─────────────────────────────────────────────────────
+  manual:
+    name: Manual en PDF
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "20"
+
+      - name: Instalar pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Generar el PDF
+        env:
+          # Reutiliza el Chrome preinstalado del runner para pagedjs-cli.
+          CHROME_PATH: /usr/bin/google-chrome
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+        run: make docs-pdf
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: manual-pdf
+          path: docs/manual/edubell-manual.pdf
+          if-no-files-found: error
+
   # ── 4. Release ────────────────────────────────────────────────────────────
   release:
     name: Publicar release
-    needs: [prepare, build]
+    needs: [prepare, build, manual]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -121,6 +149,16 @@ jobs:
           pattern: firmware-*
           path: artifacts
           merge-multiple: true
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: manual-pdf
+          path: manual
+
+      - name: Nombrar el manual con la versión
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: cp manual/edubell-manual.pdf "artifacts/edubell-manual_${VERSION}.pdf"
 
       - name: Notas de la release (sección del CHANGELOG)
         env:
@@ -144,7 +182,11 @@ jobs:
             echo "esptool --chip esp32s3 write-flash 0x0 edubell-completo_esp32-8048S070C_${VERSION}.bin"
             echo '```'
             echo
-            echo "Solo la aplicación: \`edubell_esp32-8048S070C_${VERSION}.bin\` en \`0x10000\`. Manual: https://reasol-edu.github.io/edubell/"
+            echo "Solo la aplicación: \`edubell_esp32-8048S070C_${VERSION}.bin\` en \`0x10000\`."
+            echo
+            echo "### Documentación"
+            echo
+            echo "Manual de usuario en PDF (\`edubell-manual_${VERSION}.pdf\`, adjunto) o en la web: https://reasol-edu.github.io/edubell/"
           } >> release_notes.md
           cat release_notes.md
 
@@ -157,5 +199,6 @@ jobs:
           prerelease: ${{ contains(needs.prepare.outputs.version, '-') }}
           files: |
             artifacts/*.bin
+            artifacts/*.pdf
             artifacts/SHA256SUMS_*.txt
           fail_on_unmatched_files: true

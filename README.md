@@ -46,7 +46,7 @@ EduBell hace sonar el timbre de un centro educativo **solo y a la hora exacta**.
 
 | Para… | Enlace |
 |---|---|
-| Usar el aparato | [Manual de usuario](https://reasol-edu.github.io/edubell/) |
+| Usar el aparato | [Manual de usuario](https://reasol-edu.github.io/edubell/) · [PDF](https://reasol-edu.github.io/edubell/edubell-manual.pdf) |
 | Instalarlo y conectar el relé | [Instalación](https://reasol-edu.github.io/edubell/11-instalacion.html) |
 | Resolver problemas | [Preguntas frecuentes](https://reasol-edu.github.io/edubell/12-faq.html) |
 | Actualizar el aparato | [Actualizaciones](https://reasol-edu.github.io/edubell/10-actualizaciones.html) |
@@ -148,9 +148,10 @@ pip install -r docs/manual/requirements.txt Pillow
 pio run              # una vez: descarga LVGL
 make screenshots     # regenera docs/manual/img/*.png
 make docs-serve      # vista previa del manual en http://127.0.0.1:8000
+make docs-pdf        # manual en PDF (necesita pandoc, Node.js y Chrome)
 ```
 
-Cada push a `main` que toque `docs/` publica el manual en GitHub Pages ([`docs.yml`](.github/workflows/docs.yml)).
+Cada push a `main` que toque `docs/` publica el manual (web y PDF) en GitHub Pages ([`docs.yml`](.github/workflows/docs.yml)), y cada release adjunta el PDF.
 
 ## Publicar una versión
 

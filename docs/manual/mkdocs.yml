@@ -10,6 +10,8 @@ repo_url: https://github.com/reasol-edu/edubell
 exclude_docs: |
   README.md
   requirements.txt
+  _build.html
+  *.pdf
 
 theme:
   name: material
@@ -57,3 +59,4 @@ nav:
   - Actualizaciones: 10-actualizaciones.md
   - 'Anexo: Instalación y conexión del timbre': 11-instalacion.md
   - 'Anexo: Preguntas frecuentes': 12-faq.md
+  - Descargar en PDF: https://reasol-edu.github.io/edubell/edubell-manual.pdf

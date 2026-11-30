@@ -30,7 +30,7 @@ Primera versión estable, probada en la placa Sunton ESP32-8048S070C (ESP32-S3 N
 - GitHub Actions: **CI** (tests nativos y compilación de cada entorno, con informe de tamaño) y **publicación de releases** al subir una etiqueta `v*`, con comprobación de que etiqueta, `include/version.h` y `CHANGELOG.md` coinciden, binarios `edubell_<entorno>_<etiqueta>.bin` y notas tomadas del CHANGELOG. Basadas en las del proyecto DeyeRT. La plataforma pioarduino está fijada a una versión concreta.
 - Tests nativos (`pio test -e native`) de la lógica de actualización: versiones, selección del binario, lista de releases, marcas de placa y modelo, SHA-256.
 - Simulador de la interfaz en el PC (`tools/sim`) para generar capturas sin placa.
-- Manual de usuario (`docs/manual/`) con MkDocs Material, publicado en GitHub Pages por la Action `docs.yml`.
+- Manual de usuario (`docs/manual/`) con MkDocs Material, publicado en GitHub Pages por la Action `docs.yml`, y en **PDF** (pandoc + Paged.js, `make docs-pdf`), que se publica junto a la web y se adjunta a cada release.
 - Licencia **GNU GPL v3** (`LICENSE`).
 
 ### Security

@@ -66,4 +66,5 @@ pip install -r docs/manual/requirements.txt Pillow
 pio run                 # una vez, para descargar LVGL
 make screenshots        # regenera docs/manual/img/*.png
 make docs-serve         # previsualiza en http://127.0.0.1:8000
+make docs-pdf           # genera el PDF (necesita pandoc, Node.js y Chrome)
 ```

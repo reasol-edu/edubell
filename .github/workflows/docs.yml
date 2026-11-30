@@ -1,6 +1,6 @@
 name: Documentación
 
-# Genera el manual de usuario con MkDocs Material y lo publica en GitHub Pages.
+# Genera el manual de usuario (web con MkDocs Material y PDF con pandoc + Paged.js) y publica la web en GitHub Pages.
 # Las capturas (docs/manual/img) se generan en local con `make screenshots` y se versionan.
 on:
   push:
@@ -28,15 +28,29 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "20"
+
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.x"
 
+      - name: Instalar pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
       - name: Instalar MkDocs Material
         run: pip install -r docs/manual/requirements.txt
 
-      - name: Generar la web
-        run: make docs-web
+      - name: Generar el PDF y la web
+        env:
+          # Reutiliza el Chrome preinstalado del runner para pagedjs-cli.
+          CHROME_PATH: /usr/bin/google-chrome
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+        run: make docs-pdf docs-web
+
+      - name: Incluir el PDF en la web
+        run: cp docs/manual/edubell-manual.pdf docs/manual-site/edubell-manual.pdf
 
       - name: Subir artefacto de Pages
         if: github.event_name != 'pull_request'
