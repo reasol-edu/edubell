@@ -457,7 +457,7 @@ static void do_install() {
     fail("El binario descargado es de otra placa (%s)", sink.env().foreign());
     return;
   }
-  if (sink.env().result() == FwEnvCheck::NOT_FOUND) FW_LOG("El binario no trae marca de placa (firmware anterior a 1.1.0)");
+  if (sink.env().result() == FwEnvCheck::NOT_FOUND) FW_LOG("El binario no trae marca de placa (firmware sin esta marca)");
 
   FW_LOG("Modelo de datos de la imagen: %d%s (instalado %d)", sink.model().effective(),
          sink.model().found() ? "" : " (sin marca)", DATA_MODEL_VERSION);

@@ -72,12 +72,12 @@ void fw_update_status(FwStatus &o) {
   strcpy(o.env, "esp32-8048S070C");
   strcpy(o.current, EDUBELL_VERSION);
   o.data_model = 1;
-  if (sim.fwState >= 2) { strcpy(o.latest, "v1.2.0"); o.size = 2150288; o.has_digest = true; o.n_releases = 3; strcpy(o.target, "v1.2.0"); }
+  if (sim.fwState >= 2) { strcpy(o.latest, "v1.1.0"); o.size = 2150288; o.has_digest = true; o.n_releases = 3; strcpy(o.target, "v1.1.0"); }
   o.done = sim.fwDone;
   if (sim.fwState == 6) { o.n_releases = 0; strcpy(o.error, "Sin conexión WiFi"); }
 }
 int fw_update_releases(FwReleaseInfo *out, int max) {
-  static const struct { const char *tag; int cmp; } R[] = {{"v1.2.0", 1}, {"v1.1.0", 0}, {"v1.0.0", -1}};
+  static const struct { const char *tag; int cmp; } R[] = {{"v1.1.0", 1}, {"v1.0.0", 0}, {"v0.9.0", -1}};
   int n = 0;
   for (; n < 3 && n < max; n++) {
     memset(&out[n], 0, sizeof out[n]);

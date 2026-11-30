@@ -32,10 +32,10 @@ Al encender, la salida arranca en reposo, así que el timbre no suena al reinici
 Descarga de la [página de versiones](https://github.com/reasol-edu/edubell/releases) la imagen completa `edubell-completo_esp32-8048S070C_vX.Y.Z.bin` y grábala con [esptool](https://github.com/espressif/esptool):
 
 ```bash
-esptool --chip esp32s3 write-flash 0x0 edubell-completo_esp32-8048S070C_v1.1.0.bin
+esptool --chip esp32s3 write-flash 0x0 edubell-completo_esp32-8048S070C_v1.0.0.bin
 ```
 
-La imagen `completo` incluye el cargador, la tabla de particiones y la aplicación, y **conserva la configuración guardada**. Para actualizar solo la aplicación, graba `edubell_esp32-8048S070C_vX.Y.Z.bin` en `0x10000`. Una vez grabada la versión 1.1.0, las siguientes se pueden instalar [desde el propio aparato](10-actualizaciones.md).
+La imagen `completo` incluye el cargador, la tabla de particiones y la aplicación, y **conserva la configuración guardada**. Para actualizar solo la aplicación, graba `edubell_esp32-8048S070C_vX.Y.Z.bin` en `0x10000`. Las versiones siguientes se pueden instalar [desde el propio aparato](10-actualizaciones.md).
 
 ### Compilando
 

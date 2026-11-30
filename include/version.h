@@ -2,10 +2,10 @@
 // Versión y parámetros de la actualización remota.
 
 // Versión por defecto; scripts/git_version.py la sobreescribe con `git describe`
-// (en una build sobre la etiqueta v1.1.0 vale "1.1.0"; en desarrollo "1.1.0+3.gabc1234[.dirty]").
+// (en una build sobre la etiqueta v1.0.0 vale "1.0.0"; en desarrollo "1.0.0+3.gabc1234[.dirty]").
 // Debe coincidir con la última entrada de CHANGELOG.md.
 #ifndef EDUBELL_VERSION
-#define EDUBELL_VERSION "1.1.0"
+#define EDUBELL_VERSION "1.0.0"
 #endif
 
 // Versión del modelo de datos guardado (config.json). Un firmware solo se deja instalar sobre otro si su

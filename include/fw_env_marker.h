@@ -11,7 +11,7 @@
 //
 // El chip no lo impide: las cabeceras de las imágenes de dos placas con el mismo chip no se distinguen.
 //
-// Una imagen SIN marca (firmware anterior a 1.1.0) se acepta: no se puede saber de qué placa es.
+// Una imagen SIN marca (firmware sin esta marca) se acepta: no se puede saber de qué placa es.
 
 #define FW_ENV_MARK_PREFIX "EDUBELL_FW_ENV:"
 #define FW_ENV_MARK_PREFIX_LEN (sizeof(FW_ENV_MARK_PREFIX) - 1)   // sin generar otra copia del literal

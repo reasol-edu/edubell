@@ -1,6 +1,6 @@
 name: Build & Release Firmware
 
-# Al publicar una etiqueta v* (p. ej. v1.1.0) compila el firmware de cada entorno de platformio.ini y crea la
+# Al publicar una etiqueta v* (p. ej. v1.0.0) compila el firmware de cada entorno de platformio.ini y crea la
 # release de GitHub con los binarios. La actualización remota del propio aparato (src/fw_update.cpp) descarga
 # de esa release el fichero «edubell_<entorno>_<etiqueta>.bin» y verifica su SHA-256.
 #
@@ -137,7 +137,7 @@ jobs:
             echo
             echo "### Cómo instalarlo"
             echo
-            echo "- **Actualización remota** (desde la versión 1.1.0): en el aparato, *Configuración › Actualizaciones*, o en la web de acceso remoto, pestaña *Actualizaciones*."
+            echo "- **Actualización remota**: en el aparato, *Configuración › Actualizaciones*, o en la web de acceso remoto, pestaña *Actualizaciones*."
             echo "- **Con esptool**, imagen completa en \`0x0\` (conserva la configuración guardada):"
             echo
             echo '```bash'

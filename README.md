@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>v1.1.0</strong> &nbsp;·&nbsp;
+  <strong>v1.0.0</strong> &nbsp;·&nbsp;
   <a href="https://reasol-edu.github.io/edubell/">Manual de usuario</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Cambios</a> &nbsp;·&nbsp;
   <a href="https://github.com/reasol-edu/edubell/releases">Descargas</a>
@@ -78,10 +78,10 @@ También puedes **grabar sin compilar** con los binarios de la [release](https:/
 [esptool](https://github.com/espressif/esptool) y conserva la configuración guardada.
 
 ```bash
-esptool --chip esp32s3 write-flash 0x0 edubell-completo_esp32-8048S070C_v1.1.0.bin
+esptool --chip esp32s3 write-flash 0x0 edubell-completo_esp32-8048S070C_v1.0.0.bin
 ```
 
-Desde la 1.1.0, las versiones siguientes se instalan **desde el propio aparato** (*Configuración › Actualizaciones*) o desde su web.
+Las versiones siguientes se instalan **desde el propio aparato** (*Configuración › Actualizaciones*) o desde su web.
 
 La configuración se guarda en `/config.json` (LittleFS) y se crea sola en el primer arranque.
 

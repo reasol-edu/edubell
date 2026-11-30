@@ -3,7 +3,7 @@
 EduBell puede **actualizarse él solo** con las versiones que se publican en GitHub, sin cables ni ordenador. Solo consulta GitHub **cuando tú se lo pides**: no busca ni instala nada por su cuenta.
 
 !!! note "La primera vez, por cable"
-    La actualización remota existe **desde la versión 1.1.0**. Si tu aparato tiene una versión anterior, hay que grabar la 1.1.0 una vez [por USB](11-instalacion.md); a partir de ahí se actualiza solo.
+    La primera instalación del firmware se hace [por USB](11-instalacion.md); a partir de ahí, las versiones siguientes se pueden instalar desde el propio aparato.
 
 ## Qué necesitas
 
