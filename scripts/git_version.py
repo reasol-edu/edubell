@@ -1,4 +1,5 @@
 Import("env")
+import os
 import subprocess
 
 # Fija EDUBELL_VERSION a partir de `git describe` (versión desde git), para que lo que muestra el
@@ -36,7 +37,9 @@ def describe():
         return ver
     return "%s+%s.%s%s" % (ver, ahead, sha, ".dirty" if dirty else "")
 
-version = describe()
+# EDUBELL_FORCE_VERSION=1.0.0 fuerza la versión (p. ej. para grabar en un aparato una build de desarrollo
+# como si fuera la versión publicada, sin el sufijo «+N.gXXXX.dirty»).
+version = os.environ.get("EDUBELL_FORCE_VERSION") or describe()
 if version:
     print("EDUBELL_VERSION desde git: " + version)
     env.Append(CPPDEFINES=[("EDUBELL_VERSION", env.StringifyMacro(version))])
