@@ -1,7 +1,5 @@
 # EduBell: manual de usuario
 
-*Versión 1.0.0*
-
 **EduBell** es un gestor de timbres para centros educativos. Se instala junto al timbre del centro y hace sonar, solo y a la hora exacta, los timbres de cada día de clase. Se maneja con una **pantalla táctil de 7 pulgadas**, sin ordenador ni aplicaciones.
 
 ![Pantalla principal de EduBell con la hora, la cuenta atrás al próximo timbre y la línea de tiempo del día](img/main.png)
@@ -15,6 +13,7 @@
 - **Alarmas** (confinamiento, evacuación…) con un patrón de sonido propio, que se activan manteniendo pulsado su botón 5 segundos y suspenden el programa hasta que se detienen.
 - Saltarse solos los **días no lectivos** y las vacaciones.
 - Ajustar la **hora por internet** (con cambio automático de horario de verano) o a mano.
+- **Actualizarse solo desde GitHub** (cuando tú lo pides), con comprobación de la descarga.
 - **Manejarlo desde un navegador** de la red del centro: activar alarmas y configurar programas, timbres, alarmas, hora y datos del centro.
 
 ## Cómo está organizado este manual
@@ -28,7 +27,8 @@
 | Poner en hora el aparato | [Fecha y hora](06-fecha-hora.md) |
 | Indicar el curso y los festivos | [Centro educativo](07-centro-educativo.md) |
 | Conectarlo a la red | [WiFi](08-wifi.md) y [Acceso remoto](09-acceso-remoto.md) |
-| Instalarlo y conectar el timbre | [Instalación](10-instalacion.md) |
+| Actualizar el aparato a una versión nueva | [Actualizaciones](10-actualizaciones.md) |
+| Instalarlo y conectar el timbre | [Instalación](11-instalacion.md) |
 
 !!! tip "Para empezar rápido"
     1. [Pon la fecha y la hora](06-fecha-hora.md) (o conéctalo a la WiFi para que se ponga solo).

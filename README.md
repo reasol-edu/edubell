@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>v1.0.0</strong> &nbsp;·&nbsp;
+  <strong>v1.1.0</strong> &nbsp;·&nbsp;
   <a href="https://reasol-edu.github.io/edubell/">Manual de usuario</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Cambios</a> &nbsp;·&nbsp;
   <a href="https://github.com/reasol-edu/edubell/releases">Descargas</a>
@@ -39,6 +39,7 @@ EduBell hace sonar el timbre de un centro educativo **solo y a la hora exacta**.
 - **Calendario escolar**: período lectivo y días no lectivos; fuera de ellos no suena nada.
 - **Hora por NTP** con horario de verano automático, o a mano. Sin hora fiable no suena ningún timbre programado.
 - **WiFi** con búsqueda de redes y **acceso remoto** (`http://nombre.local`, con contraseña) para activar alarmas y **configurar** programas, timbres, alarmas, fecha y hora y centro desde un navegador.
+- **Actualización remota**: el aparato consulta las releases de GitHub cuando se lo pides, descarga el binario de su placa y lo instala, verificando TLS, SHA-256, placa y modelo de datos. Se puede elegir versión, también una anterior compatible.
 - Interfaz en **español e inglés**.
 
 ## Documentación
@@ -46,8 +47,9 @@ EduBell hace sonar el timbre de un centro educativo **solo y a la hora exacta**.
 | Para… | Enlace |
 |---|---|
 | Usar el aparato | [Manual de usuario](https://reasol-edu.github.io/edubell/) |
-| Instalarlo y conectar el relé | [Instalación](https://reasol-edu.github.io/edubell/10-instalacion.html) |
-| Resolver problemas | [Preguntas frecuentes](https://reasol-edu.github.io/edubell/11-faq.html) |
+| Instalarlo y conectar el relé | [Instalación](https://reasol-edu.github.io/edubell/11-instalacion.html) |
+| Resolver problemas | [Preguntas frecuentes](https://reasol-edu.github.io/edubell/12-faq.html) |
+| Actualizar el aparato | [Actualizaciones](https://reasol-edu.github.io/edubell/10-actualizaciones.html) |
 | Ver qué ha cambiado | [CHANGELOG](CHANGELOG.md) |
 
 ## Hardware
@@ -58,7 +60,7 @@ EduBell hace sonar el timbre de un centro educativo **solo y a la hora exacta**.
 | Relé | Módulo de 3,3 V con transistor u optoacoplador en el **GPIO17** (activo en alto), junto a GND y 3,3 V |
 | Alimentación | USB-C, 5 V |
 
-> **Cuidado:** el GPIO no puede mover un relé directamente. Si el timbre funciona a 230 V, el cableado de ese lado debe hacerlo personal cualificado. Más detalles en el [anexo de instalación](docs/manual/10-instalacion.md).
+> **Cuidado:** el GPIO no puede mover un relé directamente. Si el timbre funciona a 230 V, el cableado de ese lado debe hacerlo personal cualificado. Más detalles en el [anexo de instalación](docs/manual/11-instalacion.md).
 
 Pines, revisiones de la placa y tiempos del panel: [`include/board_pins.h`](include/board_pins.h).
 
@@ -76,10 +78,16 @@ También puedes **grabar sin compilar** con los binarios de la [release](https:/
 [esptool](https://github.com/espressif/esptool) y conserva la configuración guardada.
 
 ```bash
-esptool --chip esp32s3 write-flash 0x0 edubell-v1.0.0-completo.bin
+esptool --chip esp32s3 write-flash 0x0 edubell-completo_esp32-8048S070C_v1.1.0.bin
 ```
 
+Desde la 1.1.0, las versiones siguientes se instalan **desde el propio aparato** (*Configuración › Actualizaciones*) o desde su web.
+
 La configuración se guarda en `/config.json` (LittleFS) y se crea sola en el primer arranque.
+
+```bash
+pio test -e native     # tests de la lógica de actualización (sin hardware)
+```
 
 ## Cómo está hecho
 
@@ -93,10 +101,16 @@ src/
   model.cpp           programas, tipos de timbre y alarmas (IDs estables)
   model_store.cpp     persistencia JSON en LittleFS
   netmgr.cpp          WiFi, mDNS y servidor web
-  webapi.cpp          API REST de configuración
+  webapi.cpp          API REST de configuración y de actualización
+  fw_update.cpp       actualización remota desde GitHub (tarea propia)
+  ui_updates.cpp      pantalla «Actualizaciones»
   web_page.h          página web embebida
   ui_*.cpp            pantallas: principal, ajustes, programas, timbres/alarmas, WiFi
   i18n.cpp            traducciones (la cadena en español es la clave)
+include/fw_update_logic.h   lógica pura de releases (con tests nativos en test/)
+include/fw_env_marker.h    marcas de placa y modelo de datos dentro del binario
+scripts/git_version.py     versión desde `git describe`
+.github/workflows/         CI, publicación de releases y manual
 tools/sim/            simulador de la interfaz en el PC
 docs/manual/          manual de usuario (MkDocs Material)
 ```
@@ -121,6 +135,8 @@ Todas las rutas exigen autenticación básica (`admin` y la contraseña del acce
 | `/api/alarms`, `/api/alarm/save`, `/api/alarm/delete` | GET / POST | Definición de alarmas |
 | `/api/programs`, `/api/program/save`, `/api/program/delete`, `/api/program/activate` | GET / POST | Programas |
 
+| `/api/fw/status`, `/api/fw/check`, `/api/fw/install` | GET / POST | Actualización remota (`?tag=` elige versión) |
+
 La WiFi y el acceso remoto solo se configuran en el propio aparato.
 
 ## Capturas y manual
@@ -136,11 +152,20 @@ make docs-serve      # vista previa del manual en http://127.0.0.1:8000
 
 Cada push a `main` que toque `docs/` publica el manual en GitHub Pages ([`docs.yml`](.github/workflows/docs.yml)).
 
+## Publicar una versión
+
+1. Sube `EDUBELL_VERSION` en [`include/version.h`](include/version.h) y añade su sección `## [X.Y.Z] - fecha` a [`CHANGELOG.md`](CHANGELOG.md).
+2. Si cambia el formato de `/config.json`, sube también `DATA_MODEL_VERSION` y migra en `cfg_load()`.
+3. Commit, `git tag -a vX.Y.Z -m "EduBell X.Y.Z"` y `git push origin main vX.Y.Z`.
+
+La Action [`build_release.yml`](.github/workflows/build_release.yml) comprueba que etiqueta, `version.h` y CHANGELOG coinciden, pasa los tests, compila y crea la release con los binarios (`edubell_<entorno>_<etiqueta>.bin` para la actualización remota y la imagen `completo`) y las notas tomadas del CHANGELOG. La [CI](.github/workflows/ci.yml) hace lo mismo sin publicar en cada push.
+
 ## Limitaciones y seguridad
 
 - Sin RTC: tras un corte de luz hay que esperar al NTP o poner la hora a mano; mientras tanto no suena ningún timbre programado.
 - El acceso remoto usa HTTP sin cifrar y está pensado solo para la red local. Las contraseñas se guardan sin cifrar en el aparato.
-- Al guardar cambios la pantalla se apaga un instante.
+- Al guardar cambios y al instalar una actualización la pantalla se apaga un instante.
+- La actualización remota necesita ~50 KB de RAM interna contigua para el apretón TLS; si no hay, lo indica y basta reiniciar.
 
 ## Licencia y créditos
 

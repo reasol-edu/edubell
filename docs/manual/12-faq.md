@@ -33,6 +33,9 @@
 ??? question "La pantalla se apaga un momento al cambiar ajustes"
     Es normal. Al guardar en la memoria del aparato se apaga y se vuelve a encender el panel para que la imagen no se desplace.
 
+??? question "¿Cómo actualizo el aparato?"
+    Desde **Configuración › Actualizaciones** o desde la web de acceso remoto. Lee [Actualizaciones](10-actualizaciones.md).
+
 ??? question "¿Cómo sé qué versión tengo?"
     Al final de la pantalla de [configuración](02-configuracion.md) y al pie de la página del [acceso remoto](09-acceso-remoto.md).
 

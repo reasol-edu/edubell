@@ -13,6 +13,7 @@ Toca el botón ⚙ de la pantalla principal para entrar. Las opciones se organiz
 | **Centro educativo** | Nombre, inicio y fin del curso, días no lectivos e idioma. [→](07-centro-educativo.md) |
 | **WiFi** | Conectar a la red del centro y ver su estado. [→](08-wifi.md) |
 | **Acceso remoto** | Activar las alarmas desde un navegador. [→](09-acceso-remoto.md) |
+| **Actualizaciones** | Instalar versiones nuevas del programa del aparato. [→](10-actualizaciones.md) |
 
 Cada tarjeta muestra debajo de su nombre un resumen de su estado. Al final de la pantalla se indica la **versión** del aparato.
 
