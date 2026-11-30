@@ -5,6 +5,7 @@
 #include "timeutil.h"
 #include "i18n.h"
 #include "ui.h"
+#include "fw_update.h"
 
 static WebServer *S;
 static bool (*AUTH)();
@@ -346,6 +347,59 @@ static void program_activate() {
   programs_get();
 }
 
+// ------------------------------------------------------------------ actualización remota
+static void fw_status_json() {
+  FwStatus st;
+  fw_update_status(st);
+  JsonDocument d;
+  d["state"] = fw_state_name(st.state);
+  d["env"] = st.env;
+  d["current"] = st.current;
+  d["latest"] = st.latest;
+  d["notes_url"] = st.notes_url;
+  d["size"] = st.size;
+  d["done"] = st.done;
+  d["has_digest"] = st.has_digest;
+  d["error"] = st.error;
+  d["data_model"] = st.data_model;
+  d["target"] = st.target;
+  FwReleaseInfo ri[FW_MAX_RELEASES];
+  const int nr = fw_update_releases(ri, FW_MAX_RELEASES);
+  JsonArray ra = d["releases"].to<JsonArray>();
+  for (int i = 0; i < nr; i++) {
+    JsonObject o = ra.add<JsonObject>();
+    o["tag"] = ri[i].tag;
+    o["pre"] = ri[i].prerelease;
+    o["installed"] = ri[i].installed;
+    o["cmp"] = (int)ri[i].cmp;
+    o["size"] = ri[i].size;
+    o["has_digest"] = ri[i].has_digest;
+  }
+  send_json(d);
+}
+
+static void fw_status() {
+  if (!guard(false)) return;
+  fw_status_json();
+}
+
+static void fw_check() {
+  if (!guard(true)) return;
+  if (!fw_update_check_async()) { fail(409, "Ya hay una operación de actualización en curso"); return; }
+  fw_status_json();
+}
+
+static void fw_install() {
+  if (!guard(true)) return;
+  if (bell_alarm_active()) { fail(409, "Hay una alarma activa: no se puede actualizar ahora"); return; }
+  // ?tag=vX.Y.Z elige la versión (una de las que lista /api/fw/status); sin él, la última estable
+  if (!fw_update_install_async(S->arg("tag").c_str())) {
+    fail(409, "No hay una versión disponible para instalar, la etiqueta no es de la lista o hay otra operación en curso");
+    return;
+  }
+  fw_status_json();
+}
+
 // ------------------------------------------------------------------ registro
 void webapi_setup(WebServer &server, bool (*auth)()) {
   S = &server;
@@ -364,4 +418,7 @@ void webapi_setup(WebServer &server, bool (*auth)()) {
   server.on("/api/program/save", HTTP_POST, program_save);
   server.on("/api/program/delete", HTTP_POST, program_delete);
   server.on("/api/program/activate", HTTP_POST, program_activate);
+  server.on("/api/fw/status", HTTP_GET, fw_status);
+  server.on("/api/fw/check", HTTP_POST, fw_check);
+  server.on("/api/fw/install", HTTP_POST, fw_install);
 }

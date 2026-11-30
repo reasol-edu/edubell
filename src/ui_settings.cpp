@@ -4,6 +4,7 @@
 #include "timeutil.h"
 #include "netmgr.h"
 #include "version.h"
+#include "fw_update.h"
 
 namespace ui {
 
@@ -63,6 +64,11 @@ void page_settings() {
   home_card(grid, LV_SYMBOL_EYE_OPEN, T("Acceso remoto"),
             cfg.remoteEnabled ? net_remote_url().substring(7) : String(T("Desactivado")), C_MUTED,
             []() { page_remote(); });
+  FwStatus fs;
+  fw_update_status(fs);
+  home_card(grid, LV_SYMBOL_DOWNLOAD, T("Actualizaciones"),
+            fs.state == FwState::AVAILABLE ? String(T("Hay una versión nueva")) : String("v" EDUBELL_VERSION), C_OK,
+            []() { page_updates(); });
   lv_obj_t *ver = label(content, "EduBell v" EDUBELL_VERSION, f16, C_MUTED);
   lv_obj_set_width(ver, LV_PCT(100));
   lv_obj_set_style_text_align(ver, LV_TEXT_ALIGN_CENTER, 0);

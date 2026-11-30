@@ -114,6 +114,9 @@ int main(int argc, char **argv) {
   sim.now.tm_wday = 1; sim.now.tm_yday = 256;
   demo_config();
   if (scene == "main_notime") sim.timeValid = false;
+  if (scene == "updates_available") sim.fwState = 3;
+  if (scene == "updates_downloading") { sim.fwState = 4; sim.fwDone = 1100000; }
+  if (scene == "updates_error") sim.fwState = 6;
   if (scene == "main_nonschool") cfg.nonSchool.push_back(914), sort_nonschool();
   if (scene == "datetime_picker") cfg.ntp = false;
   if (scene == "remote" || scene == "remote_password") { cfg.remoteEnabled = true; cfg.remotePass = "secreto"; }
@@ -178,6 +181,8 @@ int main(int argc, char **argv) {
     settings(); tap("WiFi"); run(300); tap("Buscar redes"); run(1800);
   } else if (scene == "wifi_password") {
     settings(); tap("WiFi"); run(300); tap("Buscar redes"); run(1800); tap("COLEGIO-ADMIN");
+  } else if (scene.rfind("updates", 0) == 0) {
+    settings(); tap("Actualizaciones");
   } else if (scene == "remote") {
     settings(); tap("Acceso remoto", 0);
   } else if (scene == "remote_password") {

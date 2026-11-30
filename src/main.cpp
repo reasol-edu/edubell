@@ -11,6 +11,7 @@
 #include "netmgr.h"
 #include "ui.h"
 #include "version.h"
+#include "fw_update.h"
 
 // La UI de LVGL + lambdas + ArduinoJson puede superar los 8 KB por defecto del loopTask.
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);
@@ -46,6 +47,7 @@ void loop() {
   ui::tick();
   scheduler_tick();
   net_loop();
+  fw_update_service();
   static uint32_t lastMem = 0;
   if (millis() - lastMem > 30000) {
     lastMem = millis();

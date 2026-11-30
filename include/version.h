@@ -5,7 +5,7 @@
 // (en una build sobre la etiqueta v1.1.0 vale "1.1.0"; en desarrollo "1.1.0+3.gabc1234[.dirty]").
 // Debe coincidir con la última entrada de CHANGELOG.md.
 #ifndef EDUBELL_VERSION
-#define EDUBELL_VERSION "1.0.0"
+#define EDUBELL_VERSION "1.1.0"
 #endif
 
 // Versión del modelo de datos guardado (config.json). Un firmware solo se deja instalar sobre otro si su

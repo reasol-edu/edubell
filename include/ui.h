@@ -18,4 +18,5 @@ void page_remote();
 void page_bells();
 void page_alarms();
 void page_programs();
+void page_updates();
 }  // namespace ui

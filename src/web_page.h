@@ -40,7 +40,13 @@ const EN={'Inicio':'Home','Programas':'Programs','Timbres':'Bells','Alarmas':'Al
 'Fijar fecha y hora manualmente':'Set date and time manually','Aplicar':'Apply','Desactiva la sincronización para fijar la hora a mano':'Disable sync to set the time manually',
 'Horario de verano activo':'Daylight saving time active','Horario estándar':'Standard time','Nombre del centro':'School name','Inicio del período lectivo':'Start of school term',
 'Fin del período lectivo':'End of school term','Idioma':'Language','Días no lectivos':'Non-school days','Añadir':'Add','Toca un día para quitarlo':'Tap a day to remove it',
-'Día':'Day','Mes':'Month','Se repiten cada año':'Repeated every year','Error':'Error'};
+'Día':'Day','Mes':'Month','Se repiten cada año':'Repeated every year','Error':'Error',
+'Actualizaciones':'Updates','Versión instalada':'Installed version','Placa':'Board','Modelo de datos':'Data model','Buscar actualizaciones':'Check for updates',
+'Consultando GitHub…':'Checking GitHub…','Hay una versión nueva: ':'A new version is available: ','Ya tienes la última versión. Puedes elegir otra abajo.':'You have the latest version. You can pick another below.',
+'Descargando e instalando… no apagues el aparato.':'Downloading and installing… do not power off the device.','Instalado. El aparato se está reiniciando…':'Installed. The device is restarting…',
+'Pulsa «Buscar actualizaciones» para consultar las últimas versiones publicadas.':'Press “Check for updates” to look for the latest published versions.',
+'Reinstalar ':'Reinstall ','Volver a ':'Go back to ','Instalar ':'Install ','Confirmar: ':'Confirm: ',' y reiniciar':' and restart','instalada':'installed','anterior':'older','nueva':'new','preliminar':'pre-release',
+'Notas de la versión':'Release notes','Versión anterior: solo se instala si su modelo de datos no es inferior al de este aparato.':'Older version: only installed if its data model is not lower than this device\'s.'};
 let L='es';const t=s=>(L==='en'&&EN[s])||s;
 const MES={es:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
 en:['January','February','March','April','May','June','July','August','September','October','November','December']};
@@ -55,7 +61,7 @@ const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2
 const toMin=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
 const sec=ms=>(ms/1000).toString(); const toMs=v=>Math.round(parseFloat(String(v).replace(',','.'))*1000);
 let view='home';
-const TABS=[['home','Inicio'],['programs','Programas'],['bells','Timbres'],['alarms','Alarmas'],['datetime','Fecha y hora'],['center','Centro']];
+const TABS=[['home','Inicio'],['programs','Programas'],['bells','Timbres'],['alarms','Alarmas'],['datetime','Fecha y hora'],['center','Centro'],['updates','Actualizaciones']];
 function nav(){$('nav').innerHTML=TABS.map(([k,n])=>`<button class="${k===view?'on':''}" onclick="go('${k}')">${t(n)}</button>`).join('')}
 function go(k){view=k;nav();VIEWS[k]()}
 // ---------- Inicio
@@ -152,6 +158,29 @@ function addNs(){const v=+$('nm').value*100+ +$('nd').value;if(!CE.nonSchool.inc
 function rmNs(v){CE.nonSchool=CE.nonSchool.filter(x=>x!==v);$('ns').innerHTML=nsChips()}
 async function saveC(){await run(async()=>{const o={name:$('cn').value,ts:[+$('sd').value,+$('sm').value],te:[+$('ed').value,+$('em').value],nonSchool:CE.nonSchool,lang:+$('cl').value};
  CE=await api('/api/center',o);L=['es','en'][CE.lang]||'es';nav();$('c').textContent=CE.name;renderCenter();toast(t('Guardado'))})}
-const VIEWS={home,programs,bells,alarms,datetime,center};
+// ---------- Actualizaciones
+let FW=null,fwT,fwArmed=false,fwSel='';
+async function updates(){await run(async()=>{FW=await api('/api/fw/status');renderFw();fwPoll()})}
+function fwWhat(r){return t(r.installed?'Reinstalar ':(r.cmp<0?'Volver a ':'Instalar '))+r.tag}
+function renderFw(){const s=FW,rs=s.releases||[];const idle=['uptodate','available','error'].includes(s.state)&&rs.length;
+ if(!fwSel||!rs.find(r=>r.tag===fwSel))fwSel=s.latest||(rs[0]&&rs[0].tag)||'';const r=rs.find(x=>x.tag===fwSel);
+ let msg={checking:t('Consultando GitHub…'),uptodate:t('Ya tienes la última versión. Puedes elegir otra abajo.'),available:t('Hay una versión nueva: ')+s.latest,
+ downloading:t('Descargando e instalando… no apagues el aparato.'),installed:t('Instalado. El aparato se está reiniciando…'),error:t('Error')+': '+esc(s.error)}[s.state]||t('Pulsa «Buscar actualizaciones» para consultar las últimas versiones publicadas.');
+ const pc=s.state==='installed'?100:(s.size?Math.round(s.done/s.size*100):0);const busy=['checking','downloading','installed'].includes(s.state);
+ $('v').innerHTML=`<div class="card"><b>${t('Versión instalada')}: v${esc(s.current)}</b><div class="mu">${t('Placa')}: ${esc(s.env)} · ${t('Modelo de datos')}: ${s.data_model}</div></div>
+ <div class="card"><div>${msg}</div>${s.notes_url&&s.state==='available'?`<a href="${esc(s.notes_url)}" target="_blank" rel="noopener" style="color:var(--ac)">${t('Notas de la versión')}</a>`:''}
+ ${busy&&s.state!=='checking'?`<div class="bar" style="margin-top:10px"><i style="width:${pc}%;background:var(--ac)"></i></div><div class="mu">${pc} %</div>`:''}
+ <button class="b big" ${busy?'disabled':''} onclick="fwCheck()">${t('Buscar actualizaciones')}</button>
+ ${idle?`<select onchange="fwSel=this.value;fwArmed=false;renderFw()">${rs.map(x=>`<option value="${esc(x.tag)}" ${x.tag===fwSel?'selected':''}>${esc(x.tag)} (${t(x.installed?'instalada':(x.cmp<0?'anterior':'nueva'))}${x.pre?' · '+t('preliminar'):''})</option>`).join('')}</select>
+ <div class="mu" style="margin:6px 0">${Math.round(r.size/1024)} KB${r.has_digest?' · SHA-256':''}${r.cmp<0?' · '+t('Versión anterior: solo se instala si su modelo de datos no es inferior al de este aparato.'):''}</div>
+ <button class="b ok big" onclick="fwInstall()">${fwArmed?t('Confirmar: ')+fwWhat(r).toLowerCase()+t(' y reiniciar'):fwWhat(r)}</button>`:''}</div>`;
+ if(s.state==='installed')fwWaitReboot()}
+async function fwPoll(){clearTimeout(fwT);try{FW=await api('/api/fw/status');if(view==='updates')renderFw();
+ if(['checking','downloading'].includes(FW.state))fwT=setTimeout(fwPoll,FW.state==='downloading'?800:1000)}catch(e){if(FW&&FW.state==='downloading')fwT=setTimeout(fwPoll,1500)}}
+async function fwCheck(){fwArmed=false;await run(async()=>{FW=await api('/api/fw/check',{});renderFw();fwT=setTimeout(fwPoll,800)})}
+async function fwInstall(){if(!fwArmed){fwArmed=true;renderFw();setTimeout(()=>{if(fwArmed){fwArmed=false;if(view==='updates')renderFw()}},8000);return}
+ fwArmed=false;await run(async()=>{FW=await api('/api/fw/install?tag='+encodeURIComponent(fwSel),{});renderFw();fwT=setTimeout(fwPoll,800)})}
+function fwWaitReboot(){const t0=Date.now();const probe=()=>fetch('/api/state',{cache:'no-store'}).then(r=>{if(r.ok)location.reload();else throw 0}).catch(()=>{if(Date.now()-t0<120000)setTimeout(probe,2000)});setTimeout(probe,6000)}
+const VIEWS={home,programs,bells,alarms,datetime,center,updates};
 home();setInterval(()=>{if(view==='home')home()},4000);
 </script></body></html>)HTML";
