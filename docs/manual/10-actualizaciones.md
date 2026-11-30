@@ -54,7 +54,7 @@ Se puede elegir una versión anterior de la lista (por ejemplo, si la nueva te d
 |---|---|
 | *Sin conexión WiFi* | [Conecta el aparato](08-wifi.md) a una red con internet. |
 | *Reloj sin sincronizar* | Espera a que [se ponga en hora](06-fecha-hora.md) o ponla a mano. |
-| *Memoria libre insuficiente para TLS* | Reinicia el aparato e inténtalo de nuevo nada más arrancar. |
+| *RAM insuficiente para TLS* | Reinicia el aparato e inténtalo de nuevo nada más arrancar. |
 | *GitHub limita las consultas* | Espera unos minutos: GitHub limita las consultas desde una misma red. |
 | *Hay una alarma activa* | Detén la alarma y repite. |
 | *Ninguna release incluye binario para esta placa* | La versión publicada no tiene firmware para tu placa. |

@@ -165,7 +165,7 @@ La Action [`build_release.yml`](.github/workflows/build_release.yml) comprueba q
 - Sin RTC: tras un corte de luz hay que esperar al NTP o poner la hora a mano; mientras tanto no suena ningún timbre programado.
 - El acceso remoto usa HTTP sin cifrar y está pensado solo para la red local. Las contraseñas se guardan sin cifrar en el aparato.
 - Al guardar cambios y al instalar una actualización la pantalla se apaga un instante.
-- La actualización remota necesita ~50 KB de RAM interna contigua para el apretón TLS; si no hay, lo indica y basta reiniciar.
+- La actualización remota necesita ~45 KB de RAM interna libre (y un bloque contiguo de 20 KB) para el apretón TLS; si no hay, lo indica y basta reiniciar.
 
 ## Licencia y créditos
 

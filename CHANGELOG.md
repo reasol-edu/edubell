@@ -5,6 +5,10 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed
+
+- La comprobación de actualizaciones fallaba con «Memoria libre insuficiente para TLS» (32 KB libres de RAM interna). Ahora LVGL usa un solo búfer de dibujo (−32 KB) y la pila del bucle principal baja a 12 KB; los umbrales de TLS pasan a 45 KB libres y un bloque de 20 KB.
+
 ## [1.0.0] - 2026-11-30
 
 Primera versión estable, probada en la placa Sunton ESP32-8048S070C (ESP32-S3 N16R8, panel RGB 800×480 y táctil GT911).

@@ -221,9 +221,10 @@ void display_init() {
   lv_display_set_flush_cb(s_disp, flush_cb);
   const size_t lines = 20;
   const size_t bytes = LCD_H_RES * lines * 2;
+  // UN solo búfer de dibujo: el flush es síncrono (memcpy al framebuffer), así que no hace falta el segundo y
+  // se liberan 32 KB de RAM interna, que la actualización remota necesita para el apretón TLS.
   void *b1 = heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-  void *b2 = heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-  lv_display_set_buffers(s_disp, b1, b2, bytes, LV_DISPLAY_RENDER_MODE_PARTIAL);
+  lv_display_set_buffers(s_disp, b1, nullptr, bytes, LV_DISPLAY_RENDER_MODE_PARTIAL);
 
   lv_indev_t *in = lv_indev_create();
   lv_indev_set_type(in, LV_INDEV_TYPE_POINTER);

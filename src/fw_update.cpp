@@ -29,8 +29,10 @@ static const char kFwModelMarker[] __attribute__((used)) = FW_MODEL_MARK_PREFIX 
 const char *fw_model_marker() { return kFwModelMarker; }
 int fw_data_model() { return DATA_MODEL_VERSION; }
 
-// Bloque contiguo mínimo de RAM INTERNA para un handshake TLS (mbedtls reserva ahí sus búferes).
-static const uint32_t MIN_FREE_INTERNAL = 50000;
+// RAM INTERNA necesaria para un handshake TLS (mbedtls reserva ahí sus búferes: dos de ~16 KB más el
+// estado y los certificados): total libre y bloque contiguo mayor.
+static const uint32_t MIN_FREE_INTERNAL = 45000;
+static const uint32_t MIN_LARGEST_INTERNAL = 20000;
 static const uint32_t TIME_VALID_EPOCH = 1700000000UL;
 
 static String url_host(const String &url);
@@ -38,6 +40,7 @@ static String select_cas(const String &host);
 
 static uint32_t internal_largest() { return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL); }
 static uint32_t internal_free() { return heap_caps_get_free_size(MALLOC_CAP_INTERNAL); }
+static bool tls_ram_ok() { return internal_free() >= MIN_FREE_INTERNAL && internal_largest() >= MIN_LARGEST_INTERNAL; }
 
 // ── Estado compartido ─────────────────────────────────────────────────────
 namespace {
@@ -193,9 +196,9 @@ static void do_check() {
     fail("Reloj sin sincronizar: hace falta para validar el certificado TLS");
     return;
   }
-  if (internal_largest() < MIN_FREE_INTERNAL) {
-    fail("Memoria libre insuficiente para TLS (bloque %u B, libre %u B, mín. %u B)", (unsigned)internal_largest(),
-         (unsigned)internal_free(), (unsigned)MIN_FREE_INTERNAL);
+  if (!tls_ram_ok()) {
+    fail("RAM insuficiente para TLS (libre %u B, bloque %u B; mín. %u / %u B)", (unsigned)internal_free(),
+         (unsigned)internal_largest(), (unsigned)MIN_FREE_INTERNAL, (unsigned)MIN_LARGEST_INTERNAL);
     return;
   }
 
@@ -385,9 +388,9 @@ static void do_install() {
 
   if (WiFi.status() != WL_CONNECTED) { fail("Sin conexión WiFi"); return; }
   if (bell_alarm_active()) { fail("Hay una alarma activa: no se puede actualizar ahora"); return; }
-  if (internal_largest() < MIN_FREE_INTERNAL) {
-    fail("Memoria libre insuficiente para TLS (bloque %u B, libre %u B, mín. %u B)", (unsigned)internal_largest(),
-         (unsigned)internal_free(), (unsigned)MIN_FREE_INTERNAL);
+  if (!tls_ram_ok()) {
+    fail("RAM insuficiente para TLS (libre %u B, bloque %u B; mín. %u / %u B)", (unsigned)internal_free(),
+         (unsigned)internal_largest(), (unsigned)MIN_FREE_INTERNAL, (unsigned)MIN_LARGEST_INTERNAL);
     return;
   }
 

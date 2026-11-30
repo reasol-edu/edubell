@@ -14,7 +14,7 @@
 #include "fw_update.h"
 
 // La UI de LVGL + lambdas + ArduinoJson puede superar los 8 KB por defecto del loopTask.
-SET_LOOP_TASK_STACK_SIZE(16 * 1024);
+SET_LOOP_TASK_STACK_SIZE(12 * 1024);
 
 void setup() {
   // Lo primero: relé en reposo (evita que suene el timbre durante el arranque).
