@@ -12,6 +12,9 @@
 ??? question "Se fue la luz y ahora no suena"
     El aparato pierde la hora. Si está conectado a la WiFi, se pone sola en cuanto conecta (unos segundos). Si no, hay que ponerla [a mano](06-fecha-hora.md).
 
+??? question "Está conectado a la WiFi, pero sigue en «Esperando sincronización…»"
+    Espera un par de minutos. Si no cambia, es probable que la red bloquee el servicio de hora (NTP, puerto UDP 123): pide que lo permitan para el aparato o pon la hora [a mano](06-fecha-hora.md). En los centros de la Junta de Andalucía se usa automáticamente el servidor local `c0`.
+
 ??? question "¿Cambia solo de horario de verano a invierno?"
     Sí, siempre que la zona horaria esté bien elegida (por defecto Europa/Madrid).
 

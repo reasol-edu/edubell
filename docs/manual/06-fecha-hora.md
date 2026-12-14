@@ -14,6 +14,9 @@ Con **Obtener automáticamente de la red** activado, el aparato pide la hora a i
 - *Esperando sincronización…* (acaba de conectarse).
 - *Sin conexión WiFi: no se puede sincronizar.*
 
+!!! note "Centros de la Junta de Andalucía"
+    La red del centro puede bloquear los servidores de hora de internet. El aparato prueba primero el servidor de hora local del centro (`c0`) y, si no lo encuentra, los de internet. No hay que configurar nada.
+
 ## Zona horaria y horario de verano
 
 Elige tu zona en el desplegable (por defecto **Europa/Madrid**). El **cambio de horario de verano a invierno es automático**, no hace falta tocar nada. Si cambias de zona, la hora mostrada se ajusta al instante.
