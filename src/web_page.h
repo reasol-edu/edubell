@@ -35,7 +35,7 @@ const EN={'Inicio':'Home','Programas':'Programs','Timbres':'Bells','Alarmas':'Al
 'Ninguno (sin timbres programados)':'None (no scheduled bells)','En vigor':'In effect','Activar':'Activate','Editar':'Edit','Eliminar':'Delete','Nuevo programa':'New program',
 'Nombre':'Name','Guardar':'Save','Cancelar':'Cancel','Añadir timbre':'Add bell','Copiar a…':'Copy to…','Copiar':'Copy','Vaciar día':'Clear day','timbres':'bells',
 'Lun':'Mon','Mar':'Tue','Mié':'Wed','Jue':'Thu','Vie':'Fri','Sáb':'Sat','Dom':'Sun','Guardado':'Saved','Eliminado':'Deleted','¿Eliminar?':'Delete?',
-'Duración (s)':'Duration (s)','Nuevo tipo de timbre':'New bell type','En uso':'In use','Nueva alarma':'New alarm','Timbre':'Ring','Pausa':'Pause','+ par':'+ pair','− último par':'− last pair',
+'Duración (s)':'Duration (s)','Nuevo tipo de timbre':'New bell type','En uso':'In use','Nueva alarma':'New alarm','Probar':'Test','Probar un ciclo':'Test one cycle','Detener prueba':'Stop test','Timbre':'Ring','Pausa':'Pause','+ par':'+ pair','− último par':'− last pair',
 'El patrón se repite indefinidamente':'The pattern repeats indefinitely','Sincronización automática (NTP)':'Automatic sync (NTP)','Zona horaria':'Time zone',
 'Fijar fecha y hora manualmente':'Set date and time manually','Aplicar':'Apply','Desactiva la sincronización para fijar la hora a mano':'Disable sync to set the time manually',
 'Horario de verano activo':'Daylight saving time active','Horario estándar':'Standard time','Nombre del centro':'School name','Inicio del período lectivo':'Start of school term',
@@ -110,8 +110,10 @@ function renderBells(){$('v').innerHTML=BL.map((b,i)=>bellRow(b,i)).join('')+`<b
 function bellRow(b,i){return `<div class="card"><div class="row"><div><label>${t('Nombre')}</label><input value="${esc(b.name)}" oninput="BL[${i}].name=this.value"></div>
  <div class="fix"><label>${t('Duración (s)')}</label><input type="number" min="0.1" max="60" step="0.1" style="width:110px" value="${sec(b.ms)}" oninput="BL[${i}].ms=toMs(this.value)"></div></div>
  <div class="row" style="margin-top:10px"><button class="b ok" onclick="saveB(${i})">${t('Guardar')}</button>
+ <button class="b g" onclick="testB(${i})">${t('Probar')}</button>
  ${b.used?`<span class="mu fix">${t('En uso')}</span>`:`<button class="b da fix" onclick="delB(${i})">${t('Eliminar')}</button>`}</div></div>`}
 async function saveB(i){await run(async()=>{const b=BL[i];BL=(await api('/api/bell/save',{id:b.id,name:b.name,ms:b.ms})).bells;renderBells();toast(t('Guardado'))})}
+async function testB(i){await run(()=>api('/api/bell/test',{ms:BL[i].ms}))}
 async function delB(i){const b=BL[i];if(!b.id){BL.splice(i,1);renderBells();return}if(!confirm(t('¿Eliminar?')))return;
  await run(async()=>{BL=(await api('/api/bell/delete?id='+b.id,{})).bells;renderBells();toast(t('Eliminado'))})}
 // ---------- Alarmas
@@ -126,8 +128,13 @@ function alarmCard(a,i){const tot=a.steps.reduce((x,y)=>x+y,0)||1;
  <div class="mu">${t('El patrón se repite indefinidamente')}</div><div class="row" style="margin-top:10px">
  <button class="b g" onclick="AL[${i}].steps.push(2000,2000);renderAlarms()">${t('+ par')}</button>
  ${a.steps.length>2?`<button class="b g" onclick="AL[${i}].steps.splice(-2);renderAlarms()">${t('− último par')}</button>`:''}
+ <button class="b g tst" onclick="testA(${i})">${testL()}</button>
  <button class="b ok" onclick="saveA(${i})">${t('Guardar')}</button><button class="b da fix" onclick="delA(${i})">${t('Eliminar')}</button></div></div>`}
 async function saveA(i){await run(async()=>{const a=AL[i];AL=(await api('/api/alarm/save',{id:a.id,name:a.name,steps:a.steps})).alarms;renderAlarms();toast(t('Guardado'))})}
+// Prueba de un ciclo: mientras suena, el botón de cualquier alarma la detiene
+let TT=0;const testL=()=>t(TT?'Detener prueba':'Probar un ciclo');
+function setT1(ms){clearTimeout(TT);TT=ms?setTimeout(()=>setT1(0),ms):0;document.querySelectorAll('.tst').forEach(b=>b.textContent=testL())}
+async function testA(i){await run(async()=>setT1((await (TT?api('/api/alarm/test/stop',{}):api('/api/alarm/test',{steps:AL[i].steps}))).ms))}
 async function delA(i){const a=AL[i];if(!a.id){AL.splice(i,1);renderAlarms();return}if(!confirm(t('¿Eliminar?')))return;
  await run(async()=>{AL=(await api('/api/alarm/delete?id='+a.id,{})).alarms;renderAlarms();toast(t('Eliminado'))})}
 // ---------- Fecha y hora

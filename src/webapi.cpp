@@ -184,6 +184,20 @@ static void bell_save() {
   bells_get();
 }
 
+// Prueba con los valores recibidos, aunque aún no se hayan guardado.
+static void bell_test() {
+  if (!guard(true)) return;
+  JsonDocument d;
+  if (!read_body(d)) return;
+  uint32_t ms = d["ms"] | 0;
+  if (ms < MIN_MS || ms > MAX_MS) { fail(400, "La duración debe estar entre 0,1 y 60 s"); return; }
+  if (bell_alarm_active()) { fail(409, "Hay una alarma activa: no se puede probar ahora"); return; }
+  bell_ring(ms);
+  JsonDocument r;
+  r["ms"] = ms;
+  send_json(r);
+}
+
 static void bell_delete() {
   if (!guard(true)) return;
   int id = S->arg("id").toInt();
@@ -213,6 +227,42 @@ static void alarms_get() {
   send_json(d);
 }
 
+// Lee y valida el patrón; si no es válido responde con el error y devuelve false.
+static bool read_steps(JsonDocument &d, std::vector<uint32_t> &steps) {
+  for (JsonVariant v : d["steps"].as<JsonArray>()) {
+    uint32_t ms = v.as<uint32_t>();
+    if (ms < MIN_MS || ms > MAX_MS) { fail(400, "Cada tramo debe durar entre 0,1 y 60 s"); return false; }
+    steps.push_back(ms);
+  }
+  if (steps.size() < 2 || steps.size() % 2 || steps.size() > (size_t)MAX_ALARM_STEPS) {
+    fail(400, "El patrón debe tener de 1 a 8 pares timbre+pausa");
+    return false;
+  }
+  return true;
+}
+
+static void alarm_test() {
+  if (!guard(true)) return;
+  JsonDocument d;
+  if (!read_body(d)) return;
+  std::vector<uint32_t> steps;
+  if (!read_steps(d, steps)) return;
+  if (!bell_test_pattern(steps)) { fail(409, "Hay una alarma activa: no se puede probar ahora"); return; }
+  uint32_t total = 0;
+  for (auto s : steps) total += s;
+  JsonDocument r;
+  r["ms"] = total;
+  send_json(r);
+}
+
+static void alarm_test_stop() {
+  if (!guard(true)) return;
+  bell_test_stop();
+  JsonDocument r;
+  r["ms"] = 0;
+  send_json(r);
+}
+
 static void alarm_save() {
   if (!guard(true)) return;
   JsonDocument d;
@@ -220,15 +270,7 @@ static void alarm_save() {
   String name = clean_name(d["name"], 40);
   if (name.isEmpty()) { fail(400, "El nombre no puede estar vacío"); return; }
   std::vector<uint32_t> steps;
-  for (JsonVariant v : d["steps"].as<JsonArray>()) {
-    uint32_t ms = v.as<uint32_t>();
-    if (ms < MIN_MS || ms > MAX_MS) { fail(400, "Cada tramo debe durar entre 0,1 y 60 s"); return; }
-    steps.push_back(ms);
-  }
-  if (steps.size() < 2 || steps.size() % 2 || steps.size() > (size_t)MAX_ALARM_STEPS) {
-    fail(400, "El patrón debe tener de 1 a 8 pares timbre+pausa");
-    return;
-  }
+  if (!read_steps(d, steps)) return;
   int id = d["id"] | 0;
   if (id) {
     AlarmType *a = find_alarm(id);
@@ -411,9 +453,12 @@ void webapi_setup(WebServer &server, bool (*auth)()) {
   server.on("/api/bells", HTTP_GET, bells_get);
   server.on("/api/bell/save", HTTP_POST, bell_save);
   server.on("/api/bell/delete", HTTP_POST, bell_delete);
+  server.on("/api/bell/test", HTTP_POST, bell_test);
   server.on("/api/alarms", HTTP_GET, alarms_get);
   server.on("/api/alarm/save", HTTP_POST, alarm_save);
   server.on("/api/alarm/delete", HTTP_POST, alarm_delete);
+  server.on("/api/alarm/test", HTTP_POST, alarm_test);
+  server.on("/api/alarm/test/stop", HTTP_POST, alarm_test_stop);
   server.on("/api/programs", HTTP_GET, programs_get);
   server.on("/api/program/save", HTTP_POST, program_save);
   server.on("/api/program/delete", HTTP_POST, program_delete);

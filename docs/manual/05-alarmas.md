@@ -20,6 +20,12 @@ El patrón es una secuencia **alterna de timbre y pausa**. En el ejemplo de «Co
 - **Quitar último par** lo acorta.
 - La papelera elimina la alarma.
 
+## Probar una alarma
+
+**Probar esta alarma (un ciclo)** hace sonar el patrón **una sola vez**. Mientras dura, el botón cambia a **Detener prueba**; también se detiene al salir de la pantalla.
+
+La prueba no suspende el programa: si llega la hora de un timbre programado o se dispara una alarma, la prueba se corta y suena lo que toca. Con una alarma activa no se puede probar.
+
 ## Disparar y detener
 
 Cada alarma definida aparece como un botón rojo en la [pantalla principal](01-pantalla-principal.md), y se dispara **manteniéndolo pulsado 5 segundos**. Para detenerla, **DETENER ALARMA** y confirmar.

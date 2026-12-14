@@ -28,11 +28,13 @@ El aparato debe estar [conectado a la WiFi](08-wifi.md). Abajo se muestra la dir
 |---|---|
 | **Inicio** | Disparar y detener alarmas. |
 | **Programas** | Crear, editar, copiar, eliminar y activar programas (o dejar **ninguno**). Cada día tiene su lista de timbres con selector de hora; se puede copiar un día a otros. |
-| **Timbres** | Crear, renombrar, cambiar la duración y eliminar tipos de timbre. |
-| **Alarmas** | Definir el patrón de timbre y pausa de cada alarma. |
+| **Timbres** | Crear, renombrar, cambiar la duración, **probar** y eliminar tipos de timbre. |
+| **Alarmas** | Definir el patrón de timbre y pausa de cada alarma y **probar un ciclo**. |
 | **Fecha y hora** | Sincronización NTP, zona horaria y ajuste manual. |
 | **Centro** | Nombre, período lectivo, días no lectivos e idioma. |
 | **Actualizaciones** | Buscar e instalar versiones nuevas del aparato (ver [Actualizaciones](10-actualizaciones.md)). |
+
+Los botones de prueba hacen sonar **el timbre del centro** con los valores que haya en el formulario, aunque no los hayas guardado.
 
 Los cambios se aplican y se **guardan al pulsar Guardar** en cada elemento, y se reflejan enseguida en la pantalla del aparato. La web valida los datos (por ejemplo, no deja eliminar un tipo de timbre que esté en uso ni poner dos timbres a la misma hora).
 

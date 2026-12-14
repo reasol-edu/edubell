@@ -82,7 +82,9 @@ static void page_bell_edit(uint8_t id) {
   });
   button(content, (String(LV_SYMBOL_BELL "  ") + T("Probar este timbre")).c_str(), LV_PCT(100), 60, C_ACCENT, [id]() {
     BellType *b = find_bell(id);
-    if (b && !bell_alarm_active()) bell_ring(b->durMs);
+    if (!b) return;
+    if (bell_alarm_active()) { toast(T("Hay una alarma activa: no se puede probar ahora")); return; }
+    bell_ring(b->durMs);
   });
   load(scr);
 }
@@ -172,6 +174,15 @@ static void alarm_steps_rebuild(lv_obj_t *box, uint8_t id) {
     });
 }
 
+static void test_button_refresh(lv_obj_t *btn) {
+  bool on = bell_test_active();
+  String t = on ? String(LV_SYMBOL_CLOSE "  ") + T("Detener prueba")
+                : String(LV_SYMBOL_BELL "  ") + T("Probar esta alarma (un ciclo)");
+  if (t == lv_label_get_text(lv_obj_get_child(btn, 0))) return;
+  set_button_text(btn, t.c_str());
+  lv_obj_set_style_bg_color(btn, lv_color_hex(on ? C_DANGER : C_ACCENT), 0);
+}
+
 static void page_alarm_edit(uint8_t id) {
   AlarmType *a = find_alarm(id);
   if (!a) { page_alarms(); return; }
@@ -198,10 +209,23 @@ static void page_alarm_edit(uint8_t id) {
       set_button_text(bn, v.c_str());
     }, false);
   });
+  lv_obj_t *bt = button(content, "", LV_PCT(100), 60, C_ACCENT, nullptr);
+  click(bt, [bt, id]() {
+    AlarmType *a = find_alarm(id);
+    if (bell_test_active()) bell_test_stop();
+    else if (a && !bell_test_pattern(a->steps)) toast(T("Hay una alarma activa: no se puede probar ahora"));
+    test_button_refresh(bt);
+  });
+  test_button_refresh(bt);
+  lv_timer_t *tm = lv_timer_create([](lv_timer_t *t) { test_button_refresh((lv_obj_t *)lv_timer_get_user_data(t)); }, 200, bt);
   section(content, T("Patrón (timbre y pausa alternos)"));
   lv_obj_t *box = col(content);
   alarm_steps_rebuild(box, id);
-  on(scr, LV_EVENT_DELETE, [](lv_event_t *) { main_invalidate(); });
+  on(scr, LV_EVENT_DELETE, [tm](lv_event_t *) {
+    lv_timer_delete(tm);
+    bell_test_stop();  // al salir de la pantalla no queda ninguna prueba sonando
+    main_invalidate();
+  });
   load(scr);
 }
 

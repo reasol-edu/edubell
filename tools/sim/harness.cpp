@@ -165,6 +165,8 @@ int main(int argc, char **argv) {
     settings(); tap("Alarmas");
   } else if (scene == "alarm_edit") {
     settings(); tap("Alarmas"); run(300); tap("Confinamiento");
+  } else if (scene == "alarm_test") {
+    settings(); tap("Alarmas"); run(300); tap("Confinamiento"); run(300); tap(LV_SYMBOL_BELL "  Probar esta alarma (un ciclo)");
   } else if (scene == "datetime") {
     settings(); tap("Fecha y hora");
   } else if (scene == "datetime_picker") {

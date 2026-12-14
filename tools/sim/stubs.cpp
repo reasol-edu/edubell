@@ -20,6 +20,9 @@ void bell_ring(uint32_t) {}
 void bell_hold(bool) {}
 void bell_alarm_start(uint8_t id) { sim.alarmId = id; }
 void bell_alarm_stop() { sim.alarmId = 0; }
+bool bell_test_pattern(const std::vector<uint32_t> &) { return !sim.alarmId && (sim.testing = true); }
+void bell_test_stop() { sim.testing = false; }
+bool bell_test_active() { return sim.testing; }
 uint8_t bell_alarm_active() { return sim.alarmId; }
 bool bell_relay_on() { return sim.alarmId != 0; }
 

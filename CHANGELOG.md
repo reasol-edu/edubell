@@ -5,6 +5,11 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added
+
+- **Prueba de alarmas**: botón en el editor de cada alarma que hace sonar **un solo ciclo** del patrón, con opción de detenerlo. No cuenta como alarma activa ni suspende el programa, y se corta si llega un timbre programado o se dispara una alarma.
+- **Pruebas desde el navegador**: botones para probar cada tipo de timbre y cada alarma (`/api/bell/test`, `/api/alarm/test`), con los valores que haya en el formulario aunque no se hayan guardado.
+
 ## [1.0.1] - 2026-12-14
 
 ### Fixed
