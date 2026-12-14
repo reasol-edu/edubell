@@ -131,8 +131,8 @@ Todas las rutas exigen autenticación básica (`admin` y la contraseña del acce
 | `/api/state` | GET | Estado, alarmas disponibles y versión |
 | `/api/alarm`, `/api/alarm/stop` | POST | Activar (`?id=`) y detener una alarma |
 | `/api/center`, `/api/datetime` | GET / POST | Centro educativo; fecha y hora |
-| `/api/bells`, `/api/bell/save`, `/api/bell/delete` | GET / POST | Tipos de timbre |
-| `/api/alarms`, `/api/alarm/save`, `/api/alarm/delete` | GET / POST | Definición de alarmas |
+| `/api/bells`, `/api/bell/save`, `/api/bell/delete`, `/api/bell/test` | GET / POST | Tipos de timbre y prueba |
+| `/api/alarms`, `/api/alarm/save`, `/api/alarm/delete`, `/api/alarm/test`, `/api/alarm/test/stop` | GET / POST | Definición de alarmas y prueba de un ciclo |
 | `/api/programs`, `/api/program/save`, `/api/program/delete`, `/api/program/activate` | GET / POST | Programas |
 
 | `/api/fw/status`, `/api/fw/check`, `/api/fw/install` | GET / POST | Actualización remota (`?tag=` elige versión) |
