@@ -1,6 +1,7 @@
 #include "ui.h"
 #include "ui_common.h"
 #include "netmgr.h"
+#include "ip_logic.h"
 #include <WiFi.h>
 
 namespace ui {
@@ -77,7 +78,7 @@ static void refresh_info(WifiPage *w) {
     int r = net_rssi();
     snprintf(b + len, sizeof b - len,
              "%s: %s\n%s: %s\n%s: %s\n%s: %s\n%s: %s\n%s: %d dBm (%s)",
-             T("Red"), net_ssid().c_str(), "IP", net_ip().c_str(), T("Máscara"), net_mask().c_str(),
+             T("Red"), net_ssid().c_str(), cfg.ipManual ? T("IP (manual)") : "IP", net_ip().c_str(), T("Máscara"), net_mask().c_str(),
              T("Puerta de enlace"), net_gateway().c_str(), "DNS", net_dns().c_str(), T("Señal"), r, quality(r));
     lv_bar_set_value(w->bar, constrain(2 * (r + 100), 0, 100), LV_ANIM_OFF);
     lv_obj_remove_flag(w->bar, LV_OBJ_FLAG_HIDDEN);
@@ -106,6 +107,87 @@ static void refresh_info(WifiPage *w) {
   }
 }
 
+// ------------------------------------------------------------- configuración IP
+// Se edita un borrador: nada cambia hasta pulsar «Aplicar», porque obliga a reconectar.
+struct IpDraft {
+  bool manual;
+  String ip, mask, gw, dns;
+  bool dirty() const {
+    return manual != cfg.ipManual ||
+           (manual && (ip != cfg.ipAddr || mask != cfg.ipMask || gw != cfg.ipGateway || dns != cfg.ipDns));
+  }
+};
+
+static void ip_rebuild(lv_obj_t *box, IpDraft *d) {
+  lv_obj_clean(box);
+  if (!d->manual) {
+    lv_obj_t *l = label(box, T("La red asigna la dirección automáticamente (DHCP). Es lo habitual."), f20, C_MUTED);
+    lv_obj_set_width(l, LV_PCT(100));
+    return;
+  }
+  struct F { const char *title; String *v; };
+  const F fields[] = {{T("Dirección IP"), &d->ip}, {T("Máscara de subred"), &d->mask},
+                      {T("Puerta de enlace"), &d->gw}, {"DNS", &d->dns}};
+  for (auto &f : fields) {
+    lv_obj_t *b = field(box, f.title, f.v->isEmpty() ? "—" : f.v->c_str(), nullptr, 260);
+    const char *title = f.title;
+    String *v = f.v;
+    click(b, [b, title, v]() {
+      pick_ip(title, *v, [b, v](String s) {
+        *v = s;
+        set_button_text(b, s.c_str());
+      });
+    });
+  }
+}
+
+static const char *ip_error(IpError e) {
+  switch (e) {
+    case IpError::IP: return T("La dirección IP no es válida para esa máscara");
+    case IpError::MASK: return T("La máscara de subred no es válida");
+    case IpError::GATEWAY: return T("La puerta de enlace no es válida");
+    case IpError::GATEWAY_SUBNET: return T("La puerta de enlace no está en la misma subred que la IP");
+    case IpError::DNS: return T("El servidor DNS no es válido");
+    default: return "";
+  }
+}
+
+static void page_ip() {
+  IpDraft *d = new IpDraft{cfg.ipManual, cfg.ipAddr, cfg.ipMask, cfg.ipGateway, cfg.ipDns};
+  lv_obj_t *content, *hr;
+  lv_obj_t *scr = page(T("Configuración IP"), [d]() {
+    if (!d->dirty()) { page_wifi(); return; }
+    confirm(T("Cambios sin aplicar"), T("¿Salir sin aplicar la configuración IP?"), []() { page_wifi(); }, T("Salir"));
+  }, &content, &hr);
+  button(hr, T("Aplicar"), 150, 46, C_OK, [d]() {
+    if (d->manual) {
+      IpError e = ip_check(d->ip.c_str(), d->mask.c_str(), d->gw.c_str(), d->dns.c_str());
+      if (e != IpError::OK) { toast(ip_error(e)); return; }
+    }
+    if (d->dirty()) {
+      cfg.ipManual = d->manual;
+      if (d->manual) { cfg.ipAddr = d->ip; cfg.ipMask = d->mask; cfg.ipGateway = d->gw; cfg.ipDns = d->dns; }
+      cfg_save();
+      net_ip_apply();
+      if (!cfg.wifiSsid.isEmpty()) toast(T("Conectando…"));
+    }
+    page_wifi();
+  });
+  lv_obj_t *sw = toggle(content, T("Configurar la IP manualmente"), d->manual, nullptr);
+  lv_obj_t *box = col(content);
+  on(sw, LV_EVENT_VALUE_CHANGED, [sw, box, d](lv_event_t *) {
+    d->manual = lv_obj_has_state(sw, LV_STATE_CHECKED);
+    // La primera vez se parte de lo que ha dado la red, que suele valer casi todo.
+    if (d->manual && d->ip.isEmpty() && net_connected()) {
+      d->ip = net_ip(); d->mask = net_mask(); d->gw = net_gateway(); d->dns = net_dns();
+    }
+    ip_rebuild(box, d);
+  });
+  ip_rebuild(box, d);
+  on(scr, LV_EVENT_DELETE, [d](lv_event_t *) { delete d; });
+  load(scr);
+}
+
 void page_wifi() {
   lv_obj_t *content;
   lv_obj_t *scr = page("WiFi", []() { cfg_save(); page_settings(); }, &content);
@@ -127,6 +209,7 @@ void page_wifi() {
   w->bar = lv_bar_create(left);
   lv_obj_set_size(w->bar, LV_PCT(100), 10);
   lv_bar_set_range(w->bar, 0, 100);
+  button(left, T("Configuración IP"), LV_PCT(100), 48, C_CARD2, []() { page_ip(); });
   w->btnForget = button(left, T("Olvidar red"), LV_PCT(100), 48, C_CARD2, []() {
     confirm(T("Olvidar red"), T("Se desconectará de la red WiFi guardada."), []() { net_forget(); page_wifi(); },
             T("Olvidar"));

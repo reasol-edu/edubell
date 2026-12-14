@@ -5,6 +5,7 @@ void net_init();
 void net_loop();                    // llamar en cada vuelta de loop()
 bool net_connected();
 void net_connect(const String &ssid, const String &pass);  // guarda y conecta
+void net_ip_apply();                // reconecta con la configuración IP de cfg (manual o DHCP)
 void net_forget();                  // olvida la red y desconecta
 void net_remote_apply();            // aplica la config de acceso remoto (mDNS + web)
 void net_scan_start();

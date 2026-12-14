@@ -1,4 +1,5 @@
 #include "ui_common.h"
+#include "ip_logic.h"
 
 extern const uint8_t font_ui_ttf[];
 extern const size_t font_ui_ttf_len;
@@ -433,9 +434,11 @@ static const uint32_t kb_ctrl_raw[] = {
   (KF | 6), 4, 4, 4, 4, 4, 4, 4, 4, 4,
   (KF | 6), 4, 4, 4, 4, 4, 4, 12, 4, (KF | 6)};
 static const lv_buttonmatrix_ctrl_t *kb_ctrl = (const lv_buttonmatrix_ctrl_t *)kb_ctrl_raw;
+static const char *kb_ip[] = {"1", "2", "3", "\n", "4", "5", "6", "\n", "7", "8", "9", "\n", ".", "0", LV_SYMBOL_BACKSPACE, ""};
+static const uint32_t kb_ip_ctrl_raw[] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, (LV_BUTTONMATRIX_CTRL_CHECKED | 1)};
 
-void pick_text(const char *title, const String &init, bool password, int maxlen, std::function<void(String)> cb,
-               bool allowEmpty) {
+static void text_dialog(const char *title, const String &init, bool password, int maxlen,
+                        std::function<void(String)> cb, bool allowEmpty, bool ip) {
   modal_close();
   g_overlay = lv_obj_create(lv_layer_top());
   lv_obj_remove_style_all(g_overlay);
@@ -461,6 +464,8 @@ void pick_text(const char *title, const String &init, bool password, int maxlen,
   auto accept = [=]() {
     String v = lv_textarea_get_text(ta);
     if (v.isEmpty() && !allowEmpty) return;
+    uint32_t parsed;
+    if (ip && !ip_parse(v.c_str(), parsed)) { toast(T("Dirección no válida: escribe cuatro números del 0 al 255 separados por puntos")); return; }
     modal_close();
     cb(v);
   };
@@ -487,10 +492,23 @@ void pick_text(const char *title, const String &init, bool password, int maxlen,
   lv_obj_set_style_text_font(kb, f24, LV_PART_ITEMS);
   lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_LOWER, kb_lower, kb_ctrl);
   lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_UPPER, kb_upper, kb_ctrl);
-  lv_keyboard_set_mode(kb, LV_KEYBOARD_MODE_TEXT_LOWER);
+  if (ip) {
+    lv_textarea_set_accepted_chars(ta, "0123456789.");
+    lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_NUMBER, kb_ip, (const lv_buttonmatrix_ctrl_t *)kb_ip_ctrl_raw);
+  }
+  lv_keyboard_set_mode(kb, ip ? LV_KEYBOARD_MODE_NUMBER : LV_KEYBOARD_MODE_TEXT_LOWER);
   lv_keyboard_set_textarea(kb, ta);
   on(kb, LV_EVENT_READY, [=](lv_event_t *) { accept(); });
   on(kb, LV_EVENT_CANCEL, [](lv_event_t *) { modal_close(); });
+}
+
+void pick_text(const char *title, const String &init, bool password, int maxlen, std::function<void(String)> cb,
+               bool allowEmpty) {
+  text_dialog(title, init, password, maxlen, cb, allowEmpty, false);
+}
+
+void pick_ip(const char *title, const String &init, std::function<void(String)> cb) {
+  text_dialog(title, init, false, 15, cb, false, true);
 }
 
 }  // namespace ui

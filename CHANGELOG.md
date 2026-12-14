@@ -10,6 +10,7 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
 - **Prueba de alarmas**: botón en el editor de cada alarma que hace sonar **un solo ciclo** del patrón, con opción de detenerlo. No cuenta como alarma activa ni suspende el programa, y se corta si llega un timbre programado o se dispara una alarma.
 - **Pruebas desde el navegador**: botones para probar cada tipo de timbre y cada alarma (`/api/bell/test`, `/api/alarm/test`), con los valores que haya en el formulario aunque no se hayan guardado.
 - **Latido en los botones de alarma**: mientras se mantienen pulsados, el color late de rojo a ámbar una vez por segundo, al compás de la cuenta atrás.
+- **Configuración IP manual**: dirección, máscara de subred, puerta de enlace y DNS en *Configuración › WiFi › Configuración IP*, con teclado numérico y comprobación de los datos antes de aplicarlos. Por defecto se sigue usando DHCP. Al olvidar la red o conectarse a otra se vuelve a DHCP.
 
 ### Fixed
 

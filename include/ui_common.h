@@ -62,6 +62,8 @@ void pick_datetime(const char *title, const struct tm &init, std::function<void(
 void pick_duration(const char *title, uint32_t ms, uint32_t mn, uint32_t mx, std::function<void(uint32_t)> cb);
 void pick_text(const char *title, const String &init, bool password, int maxlen, std::function<void(String)> cb,
                bool allowEmpty = true);
+// Dirección IPv4 con teclado numérico; solo acepta direcciones bien escritas.
+void pick_ip(const char *title, const String &init, std::function<void(String)> cb);
 lv_obj_t *modal_open(int w, int h, const char *title);  // panel de contenido (columna flex)
 void modal_close();
 

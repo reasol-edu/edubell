@@ -8,7 +8,7 @@ PUB_DATE := $(shell grep -m1 -E '^\#\# \[[0-9]' CHANGELOG.md | sed -E 's/.* - ([
 SCENES := main main_hold main_alarm main_notime main_nonschool settings \
 	programs program_edit program_add program_copy bells bell_edit bell_duration \
 	alarms alarm_edit datetime datetime_picker center center_date center_name \
-	wifi wifi_scan wifi_password remote remote_password \
+	wifi wifi_scan wifi_password wifi_ip remote remote_password \
 	updates updates_available updates_downloading updates_error
 
 ## Regenera las capturas del manual con el simulador del PC (no hace falta la placa).

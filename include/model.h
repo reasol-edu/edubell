@@ -36,6 +36,8 @@ struct Config {
   uint8_t tz = 0;       // índice en la tabla de zonas
   bool ntp = true;
   String wifiSsid, wifiPass;
+  bool ipManual = false;                    // false = DHCP; los valores se conservan aunque no se usen
+  String ipAddr, ipMask, ipGateway, ipDns;
 
   bool remoteEnabled = false;
   String remoteHost = "edubell";

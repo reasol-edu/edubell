@@ -49,6 +49,7 @@ void net_loop() {}
 bool net_connected() { return sim.wifi; }
 bool net_connecting() { return false; }
 void net_connect(const String &s, const String &p) { cfg.wifiSsid = s; cfg.wifiPass = p; sim.wifi = true; }
+void net_ip_apply() {}
 void net_forget() { cfg.wifiSsid = ""; sim.wifi = false; }
 void net_remote_apply() {}
 void net_scan_start() { sim.scanPolls = 0; }

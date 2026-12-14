@@ -5,6 +5,7 @@
 #include "webapi.h"
 #include "version.h"
 #include "web_page.h"
+#include "ip_logic.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
@@ -108,11 +109,33 @@ void net_remote_apply() {
 }
 
 // ------------------------------------------------------------------ wifi
+// IP manual si está activada y es válida; si no, DHCP. Hay que llamarla antes de WiFi.begin().
+static void ip_config() {
+  if (cfg.ipManual && ip_check(cfg.ipAddr.c_str(), cfg.ipMask.c_str(), cfg.ipGateway.c_str(), cfg.ipDns.c_str()) == IpError::OK) {
+    IPAddress ip, mask, gw, dns;
+    ip.fromString(cfg.ipAddr); mask.fromString(cfg.ipMask);
+    gw.fromString(cfg.ipGateway); dns.fromString(cfg.ipDns);
+    if (!WiFi.config(ip, gw, mask, dns)) Serial.println("[net] no se pudo aplicar la IP manual");
+  } else {
+    const IPAddress none(0, 0, 0, 0);
+    WiFi.config(none, none, none);  // DHCP
+  }
+}
+
+static void reconnect() {
+  WiFi.disconnect();
+  ip_config();
+  WiFi.begin(cfg.wifiSsid.c_str(), cfg.wifiPass.c_str());
+  connecting = true;
+  connectStart = millis();
+}
+
 void net_init() {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.persistent(false);
   if (!cfg.wifiSsid.isEmpty()) {
+    if (cfg.ipManual) ip_config();
     WiFi.begin(cfg.wifiSsid.c_str(), cfg.wifiPass.c_str());
     connecting = true;
     connectStart = millis();
@@ -120,18 +143,22 @@ void net_init() {
 }
 
 void net_connect(const String &ssid, const String &pass) {
+  // La IP manual es de la red anterior: en otra red se vuelve a DHCP.
+  if (!cfg.wifiSsid.isEmpty() && cfg.wifiSsid != ssid) cfg.ipManual = false;
   cfg.wifiSsid = ssid;
   cfg.wifiPass = pass;
   cfg_save();
-  WiFi.disconnect();
-  WiFi.begin(ssid.c_str(), pass.c_str());
-  connecting = true;
-  connectStart = millis();
+  reconnect();
+}
+
+void net_ip_apply() {
+  if (!cfg.wifiSsid.isEmpty()) reconnect();
 }
 
 void net_forget() {
   cfg.wifiSsid = "";
   cfg.wifiPass = "";
+  cfg.ipManual = false;
   cfg_save();
   connecting = false;
   WiFi.disconnect();

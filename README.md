@@ -38,7 +38,7 @@ EduBell hace sonar el timbre de un centro educativo **solo y a la hora exacta**.
 - **Alarmas** (confinamiento, evacuación…) con un patrón propio de timbre y pausa. Se disparan manteniendo pulsado su botón **5 s**, suspenden el programa y suenan hasta que se detienen.
 - **Calendario escolar**: período lectivo y días no lectivos; fuera de ellos no suena nada.
 - **Hora por NTP** con horario de verano automático, o a mano. Sin hora fiable no suena ningún timbre programado.
-- **WiFi** con búsqueda de redes y **acceso remoto** (`http://nombre.local`, con contraseña) para activar alarmas y **configurar** programas, timbres, alarmas, fecha y hora y centro desde un navegador.
+- **WiFi** con búsqueda de redes, IP automática (DHCP) o manual, y **acceso remoto** (`http://nombre.local`, con contraseña) para activar alarmas y **configurar** programas, timbres, alarmas, fecha y hora y centro desde un navegador.
 - **Actualización remota**: el aparato consulta las releases de GitHub cuando se lo pides, descarga el binario de su placa y lo instala, verificando TLS, SHA-256, placa y modelo de datos. Se puede elegir versión, también una anterior compatible.
 - Interfaz en **español e inglés**.
 
@@ -86,7 +86,7 @@ Las versiones siguientes se instalan **desde el propio aparato** (*Configuració
 La configuración se guarda en `/config.json` (LittleFS) y se crea sola en el primer arranque.
 
 ```bash
-pio test -e native     # tests de la lógica de actualización (sin hardware)
+pio test -e native     # tests de la lógica de actualización y de la IP manual (sin hardware)
 ```
 
 ## Cómo está hecho
@@ -107,6 +107,7 @@ src/
   web_page.h          página web embebida
   ui_*.cpp            pantallas: principal, ajustes, programas, timbres/alarmas, WiFi
   i18n.cpp            traducciones (la cadena en español es la clave)
+include/ip_logic.h          validación de la IP manual (con tests nativos en test/)
 include/fw_update_logic.h   lógica pura de releases (con tests nativos en test/)
 include/fw_env_marker.h    marcas de placa y modelo de datos dentro del binario
 scripts/git_version.py     versión desde `git describe`

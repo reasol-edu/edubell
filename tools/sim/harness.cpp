@@ -183,6 +183,12 @@ int main(int argc, char **argv) {
     settings(); tap("Centro educativo"); run(300); tap("IES Ejemplo");
   } else if (scene == "wifi" || scene == "wifi_notconnected") {
     settings(); tap("WiFi");
+  } else if (scene == "wifi_ip_auto") {
+    settings(); tap("WiFi"); run(300); tap("Configuración IP");
+  } else if (scene == "wifi_ip" || scene == "wifi_ip_edit" || scene == "wifi_ip_back") {
+    settings(); tap("WiFi"); run(300); tap("Configuración IP"); run(300); click(730, 118);   // interruptor
+    if (scene == "wifi_ip_edit") { run(300); tap("192.168.1.57"); }
+    if (scene == "wifi_ip_back") { run(300); click(52, 32); }
   } else if (scene == "wifi_scan") {
     settings(); tap("WiFi"); run(300); tap("Buscar redes"); run(1800);
   } else if (scene == "wifi_password") {

@@ -20,6 +20,11 @@ static String build_json() {
   d["ntp"] = cfg.ntp;
   d["ssid"] = cfg.wifiSsid;
   d["wpass"] = cfg.wifiPass;
+  d["ipman"] = cfg.ipManual;
+  d["ip"] = cfg.ipAddr;
+  d["mask"] = cfg.ipMask;
+  d["gw"] = cfg.ipGateway;
+  d["dns"] = cfg.ipDns;
   d["remote"] = cfg.remoteEnabled;
   d["host"] = cfg.remoteHost;
   d["rpass"] = cfg.remotePass;
@@ -92,6 +97,11 @@ bool cfg_load() {
   cfg.ntp = d["ntp"] | true;
   cfg.wifiSsid = d["ssid"] | "";
   cfg.wifiPass = d["wpass"] | "";
+  cfg.ipManual = d["ipman"] | false;
+  cfg.ipAddr = d["ip"] | "";
+  cfg.ipMask = d["mask"] | "";
+  cfg.ipGateway = d["gw"] | "";
+  cfg.ipDns = d["dns"] | "";
   cfg.remoteEnabled = d["remote"] | false;
   cfg.remoteHost = d["host"] | "edubell";
   cfg.remotePass = d["rpass"] | "";
