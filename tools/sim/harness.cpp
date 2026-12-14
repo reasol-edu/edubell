@@ -142,7 +142,11 @@ int main(int argc, char **argv) {
   } else if (scene == "main_hold") {
     lv_point_t c;
     locate("Confinamiento", 0, c);
-    press(c.x, c.y); run(2200);
+    press(c.x, c.y); run(1600);   // + 500 ms finales: en pleno latido
+  } else if (scene == "main_hold_released") {
+    lv_point_t c;
+    locate("Confinamiento", 0, c);
+    press(c.x, c.y); run(2080); release();
   } else if (scene == "main_alarm") {
     bell_alarm_start(1); run(500);
   } else if (scene == "settings") {

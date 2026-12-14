@@ -16,6 +16,8 @@ struct AlarmBtn {
   lv_obj_t *btn = nullptr;
   bool pressed = false;
   uint32_t start = 0;
+  int lastRem = -1;    // segundos mostrados
+  int lastMix = 0;     // mezcla de color aplicada (0 = rojo normal)
 };
 
 static lv_obj_t *scr = nullptr;
@@ -37,6 +39,27 @@ static String alarm_label(const AlarmBtn &a, int remaining) {
   if (remaining >= 0) snprintf(b, sizeof b, T("Mantén… %d s"), remaining);
   else snprintf(b, sizeof b, T("Mantener 5 s"));
   return s + "\n" + b;
+}
+
+// Latido doble («pum-pum») una vez por segundo, al compás de la cuenta atrás: 0 = reposo, 255 = máximo.
+static int heartbeat(uint32_t ms) {
+  auto beat = [](int t, int len, int peak) { return t < 0 || t >= len ? 0 : peak * 4 * t * (len - t) / (len * len); };
+  int t = ms % 1000;
+  return beat(t, 240, 255) + beat(t - 280, 240, 160);
+}
+
+static void alarm_btn_color(AlarmBtn &a, int mix) {
+  if (mix == a.lastMix) return;
+  a.lastMix = mix;
+  lv_obj_set_style_bg_color(a.btn, lv_color_mix(lv_color_hex(C_WARN), lv_color_hex(C_DANGER), mix), 0);
+}
+
+// Botón en reposo: color y texto normales.
+static void alarm_btn_reset(AlarmBtn &a) {
+  a.pressed = false;
+  a.lastRem = -1;
+  alarm_btn_color(a, 0);
+  lv_label_set_text(lv_obj_get_child(a.btn, 0), alarm_label(a, -1).c_str());
 }
 
 static void rebuild_timeline(const struct tm *now) {
@@ -183,9 +206,7 @@ static void build_action_bar(lv_obj_t *bar) {
       if (idx < abtn.size()) { abtn[idx].pressed = true; abtn[idx].start = millis(); }
     });
     auto cancel = [idx](lv_event_t *) {
-      if (idx >= abtn.size()) return;
-      abtn[idx].pressed = false;
-      lv_label_set_text(lv_obj_get_child(abtn[idx].btn, 0), alarm_label(abtn[idx], -1).c_str());
+      if (idx < abtn.size()) alarm_btn_reset(abtn[idx]);
     };
     on(b, LV_EVENT_RELEASED, cancel);
     on(b, LV_EVENT_PRESS_LOST, cancel);
@@ -354,15 +375,13 @@ void tick() {
     if (!a.pressed) continue;
     uint32_t el = now - a.start;
     if (el >= ALARM_HOLD_MS) {
-      a.pressed = false;
       bell_alarm_start(a.id);
-      lv_label_set_text(lv_obj_get_child(a.btn, 0), alarm_label(a, -1).c_str());
+      alarm_btn_reset(a);
     } else {
       int rem = (ALARM_HOLD_MS - el + 999) / 1000;
-      static int lastRem[16];
-      size_t i = &a - &abtn[0];
-      if (i < 16 && lastRem[i] != rem) {
-        lastRem[i] = rem;
+      alarm_btn_color(a, heartbeat(el));
+      if (a.lastRem != rem) {
+        a.lastRem = rem;
         lv_label_set_text(lv_obj_get_child(a.btn, 0), alarm_label(a, rem).c_str());
       }
     }

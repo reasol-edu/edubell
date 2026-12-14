@@ -39,7 +39,7 @@ Mantén pulsado el botón azul **TIMBRE** y el timbre suena mientras no lo suelt
 
 ## Disparar una alarma
 
-Cada alarma tiene su botón rojo. Para evitar disparos accidentales hay que **mantenerlo pulsado 5 segundos**. El texto del botón muestra la cuenta atrás:
+Cada alarma tiene su botón rojo. Para evitar disparos accidentales hay que **mantenerlo pulsado 5 segundos**. Mientras lo pulsas, el botón **late** de rojo a ámbar y su texto muestra la cuenta atrás:
 
 ![Botón de alarma mantenido: «Mantén… 3 s»](img/main_hold.png)
 
