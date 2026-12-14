@@ -15,7 +15,7 @@ Con **Obtener automáticamente de la red** activado, el aparato pide la hora a i
 - *Sin conexión WiFi: no se puede sincronizar.*
 
 !!! note "Centros de la Junta de Andalucía"
-    La red del centro puede bloquear los servidores de hora de internet. El aparato prueba primero el servidor de hora local del centro (`c0`) y, si no lo encuentra, los de internet. No hay que configurar nada.
+    La red del centro puede bloquear los servidores de hora de internet. Si el primero no responde, el aparato prueba con el servidor de hora local del centro (`c0`). No hay que configurar nada, pero la hora puede tardar unos segundos más en aparecer.
 
 ## Zona horaria y horario de verano
 

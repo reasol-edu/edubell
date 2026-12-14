@@ -45,8 +45,9 @@ void time_init() {
 void time_apply() {
   if (cfg.ntp) {
     // «c0» es el servidor NTP local de los centros de la Junta de Andalucía, cuya red puede bloquear el NTP
-    // externo. Fuera de ella no resuelve y lwIP pasa solo al siguiente (máximo 3: CONFIG_LWIP_SNTP_MAX_SERVERS).
-    configTzTime(posix(), "c0", "pool.ntp.org", "time.google.com");
+    // externo. Si un servidor no resuelve o no responde en 15 s, lwIP pasa solo al siguiente (máximo 3:
+    // CONFIG_LWIP_SNTP_MAX_SERVERS).
+    configTzTime(posix(), "pool.ntp.org", "c0", "time.google.com");
   } else {
     if (esp_sntp_enabled()) esp_sntp_stop();
     setenv("TZ", posix(), 1);

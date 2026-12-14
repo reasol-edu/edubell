@@ -5,6 +5,10 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Orden de los servidores de hora**: primero `pool.ntp.org`, después el servidor local de los centros de la Junta de Andalucía (`c0`) y por último `time.google.com`. Donde el NTP externo esté bloqueado, la hora tarda unos 15 s más en obtenerse.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
