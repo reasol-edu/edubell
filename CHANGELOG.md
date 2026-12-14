@@ -5,6 +5,8 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-14
+
 ### Changed
 
 - **Orden de los servidores de hora**: primero `pool.ntp.org`, después el servidor local de los centros de la Junta de Andalucía (`c0`) y por último `time.google.com`. Donde el NTP externo esté bloqueado, la hora tarda unos 15 s más en obtenerse.
@@ -70,7 +72,8 @@ Primera versión estable, probada en la placa Sunton ESP32-8048S070C (ESP32-S3 N
 - La actualización remota necesita ~45 KB de RAM interna libre (y un bloque contiguo de 20 KB) para el apretón TLS; para dejarla, LVGL usa un solo búfer de dibujo. Aún no se ha probado con una release real en la placa.
 - Los créditos de terceros están en [`NOTICE.md`](NOTICE.md).
 
-[Unreleased]: https://github.com/reasol-edu/edubell/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/reasol-edu/edubell/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/reasol-edu/edubell/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/reasol-edu/edubell/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/reasol-edu/edubell/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/reasol-edu/edubell/releases/tag/v1.0.0
