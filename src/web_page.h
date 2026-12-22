@@ -40,7 +40,9 @@ const EN={'Inicio':'Home','Programas':'Programs','Timbres':'Bells','Alarmas':'Al
 'Fijar fecha y hora manualmente':'Set date and time manually','Aplicar':'Apply','Desactiva la sincronización para fijar la hora a mano':'Disable sync to set the time manually',
 'Horario de verano activo':'Daylight saving time active','Horario estándar':'Standard time','Nombre del centro':'School name','Inicio del período lectivo':'Start of school term',
 'Fin del período lectivo':'End of school term','Idioma':'Language','Días no lectivos':'Non-school days','Añadir':'Add','Toca un día para quitarlo':'Tap a day to remove it',
-'Día':'Day','Mes':'Month','Se repiten cada año':'Repeated every year','Error':'Error',
+'Día':'Day','Mes':'Month','Se repiten cada año':'Repeated every year',
+'Importar CSV…':'Import CSV…','Vaciar lista':'Clear list','¿Quitar todos los días no lectivos de la lista?':'Remove all non-school days from the list?','Lista vaciada':'List cleared','Añade las fechas (DD/MM/AAAA) de la columna «Fecha»':'Adds the dates (DD/MM/YYYY) in the “Fecha” column','El fichero no tiene una columna «Fecha»':'The file has no “Fecha” column',
+'El fichero no contiene ninguna fecha válida':'The file contains no valid dates','Días añadidos: ':'Days added: ','ya estaban: ':'already listed: ','fechas no válidas: ':'invalid dates: ','Pulsa Guardar para aplicar':'Press Save to apply','Error':'Error',
 'Actualizaciones':'Updates','Versión instalada':'Installed version','Placa':'Board','Modelo de datos':'Data model','Buscar actualizaciones':'Check for updates',
 'Consultando GitHub…':'Checking GitHub…','Hay una versión nueva: ':'A new version is available: ','Ya tienes la última versión. Puedes elegir otra abajo.':'You have the latest version. You can pick another below.',
 'Descargando e instalando… no apagues el aparato.':'Downloading and installing… do not power off the device.','Instalado. El aparato se está reiniciando…':'Installed. The device is restarting…',
@@ -158,10 +160,34 @@ function renderCenter(){$('v').innerHTML=`<div class="card"><label>${t('Nombre d
  <label>${t('Inicio del período lectivo')}</label>${dmSel('s',CE.ts[0],CE.ts[1])}<label>${t('Fin del período lectivo')}</label>${dmSel('e',CE.te[0],CE.te[1])}
  <label>${t('Idioma')}</label><select id="cl">${CE.langs.map((n,i)=>`<option value="${i}" ${i===CE.lang?'selected':''}>${n}</option>`).join('')}</select></div>
  <div class="card"><h2>${t('Días no lectivos')}</h2><div class="mu">${t('Toca un día para quitarlo')} · ${t('Se repiten cada año')}</div><div id="ns">${nsChips()}</div>
- <h3>${t('Añadir')}</h3>${dmSel('n',1,1)}<button class="b g" style="margin-top:8px" onclick="addNs()">${t('Añadir')}</button></div>
+ <h3>${t('Añadir')}</h3>${dmSel('n',1,1)}<button class="b g" style="margin-top:8px" onclick="addNs()">${t('Añadir')}</button>
+ <button class="b g" onclick="$('csv').click()">${t('Importar CSV…')}</button>
+ <button class="b da" onclick="clrNs()">${t('Vaciar lista')}</button><input type="file" id="csv" accept=".csv,text/csv" style="display:none" onchange="impNs(this)">
+ <div class="mu" style="margin-top:8px">${t('Añade las fechas (DD/MM/AAAA) de la columna «Fecha»')}</div></div>
  <button class="b ok big" onclick="saveC()">${t('Guardar')}</button>`}
 function nsChips(){return CE.nonSchool.map(v=>`<span class="chip" onclick="rmNs(${v})">${v%100} ${MES[L][Math.floor(v/100)-1]} ✕</span>`).join('')||'—'}
 function addNs(){const v=+$('nm').value*100+ +$('nd').value;if(!CE.nonSchool.includes(v)){CE.nonSchool.push(v);CE.nonSchool.sort((a,b)=>a-b)}$('ns').innerHTML=nsChips()}
+// Importación de CSV: solo se usa la columna «Fecha» (DD/MM/AAAA). Admite comillas y separador , ; o tabulador
+function csvRows(s){const nl=s.search(/[\r\n]/),h=nl<0?s:s.slice(0,nl),sep=[',',';','\t'].sort((a,b)=>h.split(b).length-h.split(a).length)[0];
+ const rows=[];let r=[],f='',q=false;
+ for(let i=0;i<s.length;i++){const c=s[i];
+  if(q){if(c!=='"')f+=c;else if(s[i+1]==='"'){f+=c;i++}else q=false}
+  else if(c==='"')q=true;else if(c===sep){r.push(f);f=''}
+  else if(c==='\n'||c==='\r'){r.push(f);rows.push(r);r=[];f=''}else f+=c}
+ r.push(f);rows.push(r);return rows.filter(x=>x.some(y=>y.trim()))}
+function csvDays(s){const rows=csvRows(s),k=rows.length?rows[0].findIndex(x=>x.trim().toLowerCase()==='fecha'):-1;
+ if(k<0)throw new Error(t('El fichero no tiene una columna «Fecha»'));
+ const days=new Set();let bad=0;
+ for(const r of rows.slice(1)){const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((r[k]||'').trim());
+  const [d,mo,y]=m?m.slice(1).map(Number):[0,0,0],x=new Date(Date.UTC(y,mo-1,d));
+  if(m&&x.getUTCMonth()===mo-1&&x.getUTCDate()===d)days.add(mo*100+d);else bad++}
+ if(!days.size)throw new Error(t('El fichero no contiene ninguna fecha válida'));
+ return {days:[...days],bad}}
+async function impNs(el){const f=el.files[0];if(!f)return;await run(async()=>{const s=await f.text();el.value='';const {days,bad}=csvDays(s);
+ const add=days.filter(v=>!CE.nonSchool.includes(v)),dup=days.length-add.length;CE.nonSchool=CE.nonSchool.concat(add).sort((a,b)=>a-b);$('ns').innerHTML=nsChips();
+ toast(t('Días añadidos: ')+add.length+(dup?' · '+t('ya estaban: ')+dup:'')+(bad?' · '+t('fechas no válidas: ')+bad:'')+(add.length?'. '+t('Pulsa Guardar para aplicar'):''))})}
+function clrNs(){if(!CE.nonSchool.length||!confirm(t('¿Quitar todos los días no lectivos de la lista?')))return;
+ CE.nonSchool=[];$('ns').innerHTML=nsChips();toast(t('Lista vaciada')+'. '+t('Pulsa Guardar para aplicar'))}
 function rmNs(v){CE.nonSchool=CE.nonSchool.filter(x=>x!==v);$('ns').innerHTML=nsChips()}
 async function saveC(){await run(async()=>{const o={name:$('cn').value,ts:[+$('sd').value,+$('sm').value],te:[+$('ed').value,+$('em').value],nonSchool:CE.nonSchool,lang:+$('cl').value};
  CE=await api('/api/center',o);L=['es','en'][CE.lang]||'es';nav();$('c').textContent=CE.name;renderCenter();toast(t('Guardado'))})}

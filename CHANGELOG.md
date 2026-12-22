@@ -5,6 +5,11 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added
+
+- **Importar días no lectivos desde un CSV** en la pestaña *Centro* de la web: añade a la lista las fechas (DD/MM/AAAA) de la columna «Fecha» e ignora las demás.
+- **Vaciar la lista de días no lectivos** de una vez desde la pestaña *Centro* de la web, por ejemplo antes de importar el calendario de un curso nuevo.
+
 ## [1.1.1] - 2026-12-14
 
 ### Changed

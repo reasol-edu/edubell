@@ -27,5 +27,18 @@ Lista de **festivos, puentes y días sin clase** (día y mes) en los que no sona
 
 Los días se repiten **todos los años**: no hace falta volver a introducirlos. Los de fecha variable, como Semana Santa, hay que ajustarlos cada año.
 
+### Importar desde un fichero CSV
+
+Desde el navegador (ver [Acceso remoto](09-acceso-remoto.md)) puedes añadir de una vez todos los días del calendario escolar:
+
+1. En la pestaña **Centro**, sección «Días no lectivos», pulsa **Importar CSV…** y elige el fichero.
+2. Revisa la lista: las fechas nuevas **se añaden** a las que ya había.
+3. Pulsa **Guardar**.
+
+La primera fila del fichero debe tener los nombres de las columnas. Solo se usa la columna **Fecha**, con el formato `DD/MM/AAAA`; las demás se ignoran, y las columnas pueden ir separadas por comas, puntos y comas o tabuladores.
+
+!!! warning "Al cambiar de curso"
+    Importar no borra los días anteriores, y como solo se guardan el día y el mes, el timbre tampoco sonaría en los festivos del curso pasado. Pulsa **Vaciar lista** antes de importar el calendario nuevo. Nada cambia en el aparato hasta que pulses **Guardar**.
+
 !!! tip "Fines de semana"
     No hace falta incluir los sábados y domingos: basta con no definir timbres esos días en el [programa](03-programas.md).

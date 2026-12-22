@@ -31,7 +31,7 @@ El aparato debe estar [conectado a la WiFi](08-wifi.md). Abajo se muestra la dir
 | **Timbres** | Crear, renombrar, cambiar la duración, **probar** y eliminar tipos de timbre. |
 | **Alarmas** | Definir el patrón de timbre y pausa de cada alarma y **probar un ciclo**. |
 | **Fecha y hora** | Sincronización NTP, zona horaria y ajuste manual. |
-| **Centro** | Nombre, período lectivo, días no lectivos e idioma. |
+| **Centro** | Nombre, período lectivo, días no lectivos (también [importándolos de un CSV](07-centro-educativo.md)) e idioma. |
 | **Actualizaciones** | Buscar e instalar versiones nuevas del aparato (ver [Actualizaciones](10-actualizaciones.md)). |
 
 Los botones de prueba hacen sonar **el timbre del centro** con los valores que haya en el formulario, aunque no los hayas guardado.
