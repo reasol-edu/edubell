@@ -5,6 +5,8 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-22
+
 ### Added
 
 - **Importar días no lectivos desde un CSV** en la pestaña *Centro* de la web: añade a la lista las fechas (DD/MM/AAAA) de la columna «Fecha» e ignora las demás.
@@ -77,7 +79,8 @@ Primera versión estable, probada en la placa Sunton ESP32-8048S070C (ESP32-S3 N
 - La actualización remota necesita ~45 KB de RAM interna libre (y un bloque contiguo de 20 KB) para el apretón TLS; para dejarla, LVGL usa un solo búfer de dibujo. Aún no se ha probado con una release real en la placa.
 - Los créditos de terceros están en [`NOTICE.md`](NOTICE.md).
 
-[Unreleased]: https://github.com/reasol-edu/edubell/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/reasol-edu/edubell/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/reasol-edu/edubell/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/reasol-edu/edubell/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/reasol-edu/edubell/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/reasol-edu/edubell/compare/v1.0.0...v1.0.1
